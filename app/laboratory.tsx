@@ -20,25 +20,18 @@ import {
 } from "../lib/model";
 import { Chart } from "./chart";
 import { Glyph } from "./glyph";
+import { mark } from "./mark";
 import { Method, Proof } from "./proof";
 import { Share } from "./share";
 
 const titles = { proof: "Prueba aritmética", about: "Cómo funciona", share: "Compartir escenario" };
 type Sheet = keyof typeof titles;
-const mark = (
-  <svg viewBox="0 0 36 36" aria-hidden="true" fill="currentColor">
-    <path
-      fillRule="evenodd"
-      d="M12 1h12v6h6v6h6v11h-6v6h-6v5H12v-5H6v-6H0V13h6V7h6ZM16 6v6h-5v5H5v3h9v-5h5v-3h5V9h-4V6Zm6 11v4h-5v4h-5v3h4v3h4v-6h5v-5h6v-3Z"
-    />
-  </svg>
-);
 function Header({ open }: { open: (view: Sheet) => void }) {
   return (
     <header>
       <div className="wrap row">
         <a className="brand" href="#inicio" aria-label="economia-pe, inicio">
-          {mark}economia-pe<small>Crafter Research</small>
+          {mark}economia-pe <small>Crafter Research</small>
         </a>
         <nav aria-label="Principal">
           <a href="#simulador">Simulador</a>

@@ -1,0 +1,72 @@
+{
+  "toolchain": "4.36.0",
+  "files": {
+    "Multas": {
+      "names": [
+        "mype_umbral",
+        "tabla_completa",
+        "zona_de_contraste",
+        "intervalos",
+        "topes_en_centimos",
+        "peso_de_una_uit"
+      ],
+      "sha256": "00604fd617060d21a94800b42349aca05cc8063c7ec22f335483c5400406a2ee",
+      "checks": 1042
+    },
+    "Renta": {
+      "names": [
+        "renta_cero",
+        "renta_cinco_uit",
+        "renta_veinte_uit",
+        "renta_treinta_y_cinco_uit",
+        "renta_cuarenta_y_cinco_uit",
+        "renta_tope",
+        "salto_cinco_uit",
+        "salto_veinte_uit",
+        "salto_treinta_y_cinco_uit",
+        "salto_cuarenta_y_cinco_uit",
+        "incremento_maximo",
+        "impuesto_limite",
+        "neto_al_menos_setenta",
+        "neto_siguiente",
+        "neto_cinco_uit"
+      ],
+      "sha256": "efd3f56b24d260b700cbac8eb1a50487a82e4a1615e0c11f8f761828f853dd97",
+      "checks": 15
+    },
+    "Pensiones": {
+      "names": [
+        "afp_inferior",
+        "afp_inferior_o_igual",
+        "onp_inferior_o_igual",
+        "onp_inferior",
+        "iguales",
+        "afp_inferior_iff",
+        "onp_inferior_iff",
+        "equilibrio_iff",
+        "planilla",
+        "ejemplo_afp",
+        "ejemplo_igual",
+        "ejemplo_onp"
+      ],
+      "sha256": "0962a51f47cde8a895734f60f1415ee79f27f171ae280ac50150f35020a176c2",
+      "checks": 18
+    },
+    "Canon": {
+      "names": [
+        "reparto_conserva",
+        "reparto_porcentajes",
+        "pool_local",
+        "reparto_orden"
+      ],
+      "sha256": "ec3096e4e4b05da9824a213775e2304a763c18ce06ced72d57a50e0d9cb933cf",
+      "checks": 8
+    }
+  },
+  "models": {
+    "model": "abea9bd25ffdaa1dd2ab485afc6021dc1009b11908b161ad677e8ddafa8807ad",
+    "renta": "a52952487e7bb1c100618bf18eac490ffa9f361676a345c4d500322b1b4a5fc4",
+    "pensiones": "2074684fd754f6f222c09f9632db60413432541b33d5d9101b50ecb2f6d58521",
+    "canon": "6095d1fb23b65c09d156447716f6bda99521868c5dd0abddb78a32cc6df1722e"
+  }
+}

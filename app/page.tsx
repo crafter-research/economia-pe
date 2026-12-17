@@ -1,11 +1,14 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import Image from "next/image";
+import { metadataFor } from "../lib/metadata";
 import { parseScenario } from "../lib/model";
 import certificate from "../public/verificacion.json";
 import { Glyph } from "./glyph";
 import { Laboratory } from "./laboratory";
+import { Cases, Footer, Schema } from "./library";
 
+export const metadata = metadataFor("multas");
 function Hero() {
   return (
     <section className="hero" aria-labelledby="headline">
@@ -20,8 +23,8 @@ function Hero() {
           <em>regla por regla.</em>
         </h1>
         <p>
-          Cambia los números de un caso real y descubre qué reglas se pueden cumplir a la vez.
-          Revisa la prueba en Lean 4.
+          Explora cuatro reglas de la economía peruana. Cambia los montos, compara resultados y
+          revisa las pruebas en Lean 4.
         </p>
       </div>
       <div className="landscape" aria-hidden="true">
@@ -96,16 +99,15 @@ export default async function Page({
   const initial = parseScenario(query);
   return (
     <>
+      <Schema id="multas" />
       <Laboratory initial={initial} code={code}>
         <Hero />
+        <Cases id="multas" />
       </Laboratory>
       <div className="wrap">
         <Evidence />
       </div>
-      <footer className="wrap row">
-        <span>economia-pe · Crafter Research · Perú, 2026</span>
-        <a href="#inicio">Volver arriba ↑</a>
-      </footer>
+      <Footer id="multas" />
     </>
   );
 }

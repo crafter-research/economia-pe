@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "bun install --frozen-lockfile --registry https://registry.npmjs.org/",
+  "buildCommand": "bun run build:web",
+  "headers": [
+    {
+      "source": "/:path*.lean",
+      "headers": [{ "key": "Content-Type", "value": "text/plain; charset=utf-8" }]
+    }
+  ]
+}

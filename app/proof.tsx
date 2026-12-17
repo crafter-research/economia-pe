@@ -5,7 +5,7 @@ import { Glyph } from "./glyph";
 
 const highlight =
   /\b(theorem|def|by|constructor|intro|rintro|exact|omega|simp|only|refine|rw|unfold|have|Nat|Prop|\d+|\w+_\w+)\b/g;
-function Lean({ code }: { code: string }) {
+export function Lean({ code }: { code: string }) {
   const tokens = code.split(highlight);
   let offset = 0;
   return (

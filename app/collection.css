@@ -1,0 +1,297 @@
+.caseNav {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--hair);
+}
+.caseNav a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 4px;
+  font-size: 15px;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1px;
+  z-index: 1;
+}
+.caseNav small {
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+.caseNav a[aria-current] {
+  color: var(--red);
+  border-color: var(--red);
+}
+.caseNav a[aria-current] small {
+  color: var(--red);
+}
+.lang {
+  font: 13px var(--mono);
+  padding: 7px 10px;
+  border: 1px solid var(--hair);
+  border-radius: 5px;
+}
+.study .hero {
+  padding: 38px 0 42px;
+}
+.study h1 {
+  font-size: clamp(43px, 4.4vw, 65px);
+  max-width: 55%;
+  text-wrap: pretty;
+  line-height: 1.03;
+}
+.study .title {
+  width: 100%;
+}
+.study .title p {
+  max-width: min(48%, 58ch);
+}
+.study .landscape {
+  width: 46%;
+  right: 0;
+}
+.study .lab {
+  padding: 32px 0 18px;
+}
+.study .chart,
+.study .controls {
+  min-width: 0;
+}
+.study .lab h2 {
+  font-size: clamp(30px, 2.8vw, 40px);
+}
+.study .chart h3 {
+  font-size: 25px;
+}
+.study .labgrid {
+  grid-template-columns: 42% minmax(0, 1fr);
+  gap: 4%;
+}
+.study .actions {
+  flex-wrap: wrap;
+}
+.study .verdict {
+  min-width: 0;
+}
+.study .source {
+  padding: 32px 0;
+}
+.studyDetails {
+  border-bottom: 1px solid var(--hair);
+  padding: 0 0 24px;
+  scroll-margin-top: 20px;
+}
+.studyDetails .row {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.studyDetails details {
+  flex: 1;
+  min-width: 0;
+}
+.studyDetails summary {
+  font-size: 15px;
+  min-height: 44px;
+  padding: 10px 0;
+}
+.studyDetails .row > a {
+  font: 13px var(--mono);
+  color: var(--red);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.studyDetails pre {
+  max-height: 480px;
+}
+.study .studyDetails p {
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 72ch;
+  margin-block: 10px;
+}
+.copyScenario input {
+  width: 200px;
+}
+.copyScenario button {
+  min-height: 44px;
+}
+.study .source .documents {
+  width: 100%;
+  max-width: 43%;
+}
+.study .source p {
+  line-height: 1.65;
+}
+.study .proofbtn {
+  width: fit-content;
+}
+.study .source .proofbtn {
+  color: #fff;
+  text-decoration: none;
+}
+.english h1 {
+  font-size: clamp(40px, 4.2vw, 63px);
+}
+.english .source {
+  border-top: 1px solid var(--ink);
+}
+.study.english h2 {
+  font-size: 34px;
+}
+@media (max-width: 920px) {
+  .caseNav a {
+    font-size: 14px;
+  }
+  .study .labgrid {
+    grid-template-columns: 1fr;
+  }
+  .study .chart {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .study .source .documents {
+    max-width: 100%;
+  }
+  .study h1 {
+    font-size: clamp(38px, 4.7vw, 48px);
+  }
+}
+@media (max-width: 630px) {
+  .caseNav {
+    grid-template-columns: repeat(2, 1fr);
+    column-gap: 14px;
+  }
+  .caseNav a {
+    font-size: 13px;
+    gap: 7px;
+    justify-content: flex-start;
+    padding: 11px 0;
+    min-height: 44px;
+    border-bottom-width: 2px;
+  }
+  .caseNav small {
+    font-size: 10px;
+  }
+  .study .title p,
+  .study h1 {
+    max-width: 100%;
+  }
+  .study .hero {
+    padding: 28px 0 6px;
+  }
+  .study .landscape {
+    width: 100%;
+    height: 119px;
+    margin-block: 5px 0;
+    aspect-ratio: auto;
+  }
+  .study h1 {
+    font-size: clamp(35px, 9vw, 47px);
+  }
+  .study .lab {
+    padding-top: 23px;
+  }
+  .studyDetails .row {
+    gap: 14px;
+  }
+  .study .source {
+    padding: 26px 0;
+  }
+  .study .source .documents {
+    max-width: 100%;
+  }
+  .study .actions button {
+    font-size: 12px;
+  }
+  .study .proofbtn {
+    width: 100%;
+  }
+  footer.row {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+  .studyDetails summary {
+    min-height: 44px;
+  }
+  .lang {
+    padding: 6px;
+  }
+}
+@media (max-width: 375px) {
+  .caseNav a {
+    font-size: 12px;
+  }
+  .study .lab h2 {
+    font-size: 27px;
+  }
+  .studyDetails .row {
+    gap: 10px;
+  }
+}
+
+.study #renta-amount {
+  font-size: 23px;
+  font-weight: 550;
+  letter-spacing: -0.8px;
+}
+.study .controls legend {
+  margin-bottom: 8px;
+}
+.study .controls .ticks + .row {
+  margin-top: 14px;
+}
+.study .controls fieldset + .ticks {
+  margin-top: 10px;
+}
+.study .controls .choices {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.study .choices span {
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.study .chartfoot {
+  flex-wrap: wrap;
+}
+.study .range {
+  min-height: 32px;
+}
+.study .legend {
+  font-size: 12px;
+}
+.study .chart .legend .key {
+  max-width: 100%;
+}
+.study .controls button {
+  min-height: 32px;
+}
+.study .controls .choices label:nth-child(2) {
+  flex: 1;
+}
+.study .verdict > div[role="status"] {
+  grid-column: span 2;
+}
+@media (max-width: 630px) {
+  .study .controls .choices span {
+    font-size: 12px;
+  }
+  .study .controls .field {
+    font-size: 13px;
+  }
+  .study .controls output {
+    font-size: 15px;
+  }
+  .study #renta-amount {
+    font-size: 20px;
+  }
+  .study .lab .legend {
+    gap: 10px;
+  }
+  .study .controls .ticks {
+    font-size: 10px;
+  }
+}
