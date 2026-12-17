@@ -2,14 +2,13 @@ import { notFound } from "next/navigation";
 import { type Case, corpus } from "../../lib/catalog";
 import { checkedSource } from "../../lib/checked";
 import { metadataFor } from "../../lib/metadata";
-import { Cases } from "../case-nav";
 import { Canon } from "../cases/canon";
 import { Pensiones } from "../cases/pensiones";
 import { Renta } from "../cases/renta";
 import { ShareLink } from "../cases/share-link";
-import { Engraving } from "../engraving";
 import { Footer, Header, Schema, Sources } from "../library";
 import { Lean } from "../proof";
+import { FurtherReading, Report } from "../report";
 
 const studies = { renta: Renta, pensiones: Pensiones, canon: Canon } as const;
 const context = {
@@ -50,18 +49,7 @@ export default async function Page({
       <Schema id={id} />
       <Header id={id} />
       <main className="wrap study">
-        <section className="hero">
-          <div className="title">
-            <div className="eyebrow">
-              <span className="flag" />
-              Laboratorio de economía formal
-            </div>
-            <h1>{c.title}</h1>
-            <p>{c.summary}</p>
-          </div>
-          <Engraving id={id} />
-        </section>
-        <Cases id={id} />
+        <Report id={id} />
         <Lab initial={initial} />
         <div id="pruebas" className="studyDetails">
           <div className="row">
@@ -87,6 +75,7 @@ export default async function Page({
           </article>
           <Sources id={id} />
         </section>
+        <FurtherReading id={id} />
       </main>
       <Footer id={id} />
     </>

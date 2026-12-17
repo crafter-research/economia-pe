@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { money, permalink, type Scenario } from "../lib/model";
+import { isRecord, shareCitation } from "../lib/report";
+import { Copy } from "./copy";
 import { Glyph } from "./glyph";
 
 export function Share({ scenario }: { scenario: Scenario }) {
@@ -49,6 +51,11 @@ export function Share({ scenario }: { scenario: Scenario }) {
   const local = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:|\/)/.test(url);
   return (
     <section className="copy share">
+      <p>
+        {isRecord(scenario)
+          ? "La Sala impuso S/ 5,500. La diferencia de S/ 700 es un cálculo de economia-pe, no un monto pagado."
+          : "Simulación aritmética. La resolución original y el monto impuesto no cambian."}
+      </p>
       <canvas
         hidden={failed}
         className="poster"
@@ -60,6 +67,7 @@ export function Share({ scenario }: { scenario: Scenario }) {
       />
       {failed ? <p>No se pudo dibujar la lámina. El enlace conserva tu escenario.</p> : null}
       <div className="share-actions">
+        <Copy text={shareCitation(scenario)} />
         <button type="button" disabled={!ready} onClick={save} className="proofbtn flexlink">
           <Glyph name="download" />
           Guardar PNG
@@ -70,6 +78,7 @@ export function Share({ scenario }: { scenario: Scenario }) {
         </button>
       </div>
       <input
+        name="scenario"
         aria-label="Enlace al escenario"
         readOnly
         value={url}

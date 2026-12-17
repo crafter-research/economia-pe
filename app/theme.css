@@ -78,10 +78,6 @@
 [data-theme="dark"] dialog::backdrop {
   background: #060907a3;
 }
-.nav-proof .icon,
-.nav-sources .icon {
-  display: none;
-}
 .appearance {
   margin-inline-start: -16px;
 }
@@ -204,14 +200,6 @@
     font-size: 16px;
   }
 }
-@media (max-width: 720px) {
-  header .method span {
-    display: none;
-  }
-  header .method {
-    padding: 8px;
-  }
-}
 @media (max-width: 630px) {
   header nav {
     gap: clamp(8px, 2.65vw, 14px);
@@ -221,23 +209,6 @@
   }
 }
 @media (max-width: 410px) {
-  header .nav-proof,
-  header .nav-sources {
-    display: grid;
-    place-items: center;
-    min-width: 30px;
-    min-height: 36px;
-  }
-  header .nav-proof .icon,
-  header .nav-sources .icon {
-    display: block;
-    width: 18px;
-    height: 18px;
-  }
-  .nav-proof span,
-  .nav-sources span {
-    display: none;
-  }
   header .brand {
     font-size: 18px;
     gap: 6px;

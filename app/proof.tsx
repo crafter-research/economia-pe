@@ -82,15 +82,16 @@ export function Method() {
       <h2>Del expediente a la prueba</h2>
       <h3>1. Fijamos los supuestos</h3>
       <p>
-        Una micro o pequeña empresa (MYPE), un contrato de monto conocido y una unidad impositiva
-        tributaria (UIT) de S/ 5,500 en 2026. Los montos van de S/ 45,000 a S/ 175,000 en pasos de
-        S/ 250.
+        En este caso, la oferta adjudicada a una micro o pequeña empresa (MYPE) y el contrato fueron
+        de S/ 60,000. Mantenemos ambos montos iguales al simular valores desde S/ 45,000 hasta S/
+        175,000 en pasos de S/ 250. Una unidad impositiva tributaria (UIT) vale S/ 5,500 en 2026.
       </p>
       <h3>2. Comparamos dos cálculos</h3>
       <p>
-        <b>Ley:</b> exigimos a la vez el piso de una UIT y el tope de 8 % del artículo 89 de la Ley
-        32069. <b>Con reglamento:</b> añadimos la fila de 1 % a 4 % que cita la Sala, según el
-        artículo 364.6 del D. S. 009-2025-EF. No extendemos esa fila a otras infracciones.
+        <b>Ley:</b> exigimos a la vez el piso de una UIT y el tope del 8 % de la oferta económica
+        del artículo 89 de la Ley 32069. <b>Con reglamento:</b> añadimos la fila de 1 % a 4 % que
+        cita la Sala, según el artículo 364.6 del D. S. 009-2025-EF. No extendemos esa fila a otras
+        infracciones.
       </p>
       <p>
         La curva muestra qué porcentaje del contrato representa una UIT. A la izquierda de cada

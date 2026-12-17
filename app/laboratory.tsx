@@ -1,86 +1,38 @@
 "use client";
 
-import Link from "next/link";
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import {
   bands,
   CONTRAST,
   cents,
   compare,
-  description,
   MAX,
   MIN,
   money,
   original,
   parseScenario,
-  percentage,
   permalink,
+  RECORD,
   type Scenario,
   STEP,
   UIT,
 } from "../lib/model";
+import { isRecord, keepFigures } from "../lib/report";
 import { Chart } from "./chart";
+import { Comparison } from "./comparison";
 import { Glyph } from "./glyph";
-import { mark } from "./mark";
 import { Method, Proof } from "./proof";
 import { Share } from "./share";
-import { ThemeSwitch } from "./theme-switch";
 
-const titles = { proof: "Prueba aritmética", about: "Cómo funciona", share: "Compartir escenario" };
+const titles = {
+  proof: "Prueba aritmética",
+  about: "Cómo se calculó",
+  share: "Compartir simulación",
+};
 type Sheet = keyof typeof titles;
-function Header({ open }: { open: (view: Sheet) => void }) {
-  return (
-    <header>
-      <a href="#simulador" className="skip">
-        Ir al simulador
-      </a>
-      <div className="wrap row">
-        <a className="brand" translate="no" href="#inicio" aria-label="economia-pe, inicio">
-          {mark}economia-pe <small>Crafter Research</small>
-        </a>
-        <nav aria-label="Principal">
-          <a href="#simulador">Simulador</a>
-          <button
-            type="button"
-            className="nav-proof"
-            aria-label="Pruebas"
-            onClick={() => open("proof")}
-          >
-            <Glyph name="code" />
-            <span>Pruebas</span>
-          </button>
-          <a className="nav-sources" aria-label="Fuentes" href="#fuentes">
-            <Glyph name="sources" />
-            <span>Fuentes</span>
-          </a>
-          <Link className="lang" href="/en">
-            EN
-          </Link>
-          <ThemeSwitch />
-          <button
-            type="button"
-            className="method flexlink"
-            onClick={() => open("about")}
-            aria-label="Cómo funciona"
-          >
-            <Glyph name="method" />
-            <span>Cómo funciona</span>
-          </button>
-        </nav>
-      </div>
-    </header>
-  );
-}
 
-export function Laboratory({
-  initial,
-  children,
-  code,
-}: {
-  initial: Scenario;
-  children: ReactNode;
-  code: string;
-}) {
+export function Laboratory({ initial, code }: { initial: Scenario; code: string }) {
+  const [curve, setCurve] = useState(false);
   const [scenario, setScenario] = useState(initial);
   const { contract, view } = scenario;
   const [sheet, setSheet] = useState<Sheet | null>(null);
@@ -88,7 +40,8 @@ export function Laboratory({
   const interacted = useRef(false);
   const { law, table, differs } = compare(contract);
   const active = view === "8" ? law : table;
-  const [prefix, value] = description(scenario);
+  const originalCase = isRecord(scenario);
+  const shareLabel = originalCase ? "Compartir cálculo" : titles.share;
   useEffect(() => {
     function restore() {
       interacted.current = false;
@@ -120,62 +73,84 @@ export function Laboratory({
   const styles = { "--pos": `${(100 * (contract - MIN)) / (MAX - MIN)}%` } as CSSProperties;
   return (
     <>
-      <Header open={open} />
-      <main className="wrap">
-        {children}
-        <section className="lab fines" id="simulador" aria-labelledby="question">
-          <div className="labgrid">
-            <div className="controls">
-              <div className="eyebrow caseLabel">
-                Caso 01 <span>Contratación pública</span>
+      <section className="lab fines" id="simulador" aria-labelledby="question">
+        <div className="section-head">
+          <h2 id="question">La cuenta</h2>
+          <span className="calc-kind" data-sim={!originalCase}>
+            {originalCase ? "Cálculo sobre el expediente" : "Simulación hipotética"}
+          </span>
+        </div>
+        <div className="labgrid">
+          <div className="controls">
+            <div className="row">
+              <label htmlFor="contract" className="field">
+                Oferta y contrato
+              </label>
+              <div className="stepper">
+                <button
+                  type="button"
+                  aria-label="Restar 250 soles"
+                  onClick={() => setAmount(contract - STEP)}
+                  disabled={contract === MIN}
+                >
+                  <Glyph name="minus" />
+                </button>
+                <output id="amount" htmlFor="contract">
+                  {money(contract)}
+                </output>
+                <button
+                  type="button"
+                  aria-label="Sumar 250 soles"
+                  onClick={() => setAmount(contract + STEP)}
+                  disabled={contract === MAX}
+                >
+                  <Glyph name="plus" />
+                </button>
               </div>
-              <h2 id="question">
-                ¿Qué pasa si el mínimo <em>supera el tope?</em>
-              </h2>
-              <div className="row">
-                <label htmlFor="contract" className="field">
-                  Monto del contrato
-                </label>
-                <div className="stepper">
-                  <button
-                    type="button"
-                    aria-label="Restar 250 soles"
-                    onClick={() => setAmount(contract - STEP)}
-                    disabled={contract === MIN}
-                  >
-                    <Glyph name="minus" />
-                  </button>
-                  <output id="amount" htmlFor="contract">
-                    {money(contract)}
-                  </output>
-                  <button
-                    type="button"
-                    aria-label="Sumar 250 soles"
-                    onClick={() => setAmount(contract + STEP)}
-                    disabled={contract === MAX}
-                  >
-                    <Glyph name="plus" />
-                  </button>
-                </div>
-              </div>
-              <input
-                type="range"
-                min={MIN}
-                max={MAX}
-                step={STEP}
-                id="contract"
-                name="contrato"
-                value={contract}
-                aria-valuetext={money(contract)}
-                style={styles}
-                onChange={(e) => setAmount(e.currentTarget.valueAsNumber)}
-              />
-              <div className="row ticks" aria-hidden="true">
-                <span>{money(MIN)}</span>
-                <span>{money(MAX)}</span>
-              </div>
+            </div>
+            <input
+              type="range"
+              min={MIN}
+              max={MAX}
+              step={STEP}
+              id="contract"
+              name="contrato"
+              value={contract}
+              aria-valuetext={money(contract)}
+              style={styles}
+              onChange={(e) => setAmount(e.currentTarget.valueAsNumber)}
+            />
+            <div className="row ticks" aria-hidden="true">
+              <span>{money(MIN)}</span>
+              <span>{money(MAX)}</span>
+            </div>
+            <div className="jump-actions">
+              <button
+                type="button"
+                className="threshold flexlink"
+                onClick={() => setAmount(active.crossing)}
+                disabled={active.gap === 0}
+              >
+                <Glyph name="target" />{" "}
+                {`${active.gap === 0 ? "Coinciden en" : "Probar"} ${money(active.crossing)}`}
+              </button>
+              <button
+                type="button"
+                className="back-to-record flexlink"
+                disabled={originalCase}
+                onClick={() => change(original)}
+              >
+                <Glyph name="reset" /> Caso real
+              </button>
+            </div>
+            <details className="rates" key={initial.view} open={initial.view === "4"}>
+              <summary>
+                {view === "8"
+                  ? "Comparar con el 4 % del reglamento"
+                  : "Tope del 4 % · Cambiar referencia"}
+              </summary>
               <fieldset>
-                <legend className="field">Tope de la multa para una MYPE</legend>
+                <legend className="field">Referencia para la comparación</legend>
                 <div className="choices switch" data-rate={view}>
                   {bands.map((r) => (
                     <label key={r}>
@@ -187,93 +162,103 @@ export function Laboratory({
                         onChange={() => change({ contract, view: r === 8 ? "8" : "4" })}
                       />
                       <span>
-                        {r === 8 ? "Ley" : "Con reglamento"} <b>{r} %</b>
+                        {r === 8 ? "Ley" : "Reglamento"} <b>{r} %</b>
                       </span>
                     </label>
                   ))}
                 </div>
               </fieldset>
-              <div className="row actions">
-                <button type="button" className="flexlink" onClick={() => change(original)}>
-                  <Glyph name="reset" />
-                  Caso real
-                </button>
-                <button type="button" className="preset" onClick={() => setAmount(CONTRAST)}>
-                  Probar S/ 100,000
-                </button>
-                <button
-                  type="button"
-                  title={money(active.crossing)}
-                  onClick={() => setAmount(active.crossing)}
-                >
-                  Ir al cruce <Glyph name="target" />
-                </button>
-              </div>
-            </div>
-            <Chart scenario={scenario} onChange={setAmount} />
-          </div>
-          <div className={`verdict ${active.compatible ? "ok" : ""}`}>
-            <div className="sign" key={active.status}>
-              <Glyph name={active.gap > 0 ? "difference" : active.gap === 0 ? "equal" : "check"} />
-            </div>
-            <div role="status" aria-live="polite" aria-atomic="true">
-              <strong>
-                {prefix}
-                <span>{value}</span>
-              </strong>
               <p>
-                {differs
-                  ? `Con el mismo contrato, una UIT (${cents(UIT)}) cabe bajo el 8 % (${cents(law.cap)}), pero no bajo el 4 % (${cents(table.cap)}).`
-                  : `Una UIT equivale a ${cents(UIT)} (${percentage(contract)} del contrato). El tope del ${active.rate} % es ${cents(active.cap)}.`}
+                En el fundamento 36, la Sala calculó del 1 % al 4 % del contrato. El 8 % se calcula
+                sobre la oferta. Aquí ambos montos son iguales.
               </p>
-            </div>
-            <div className="tools">
-              <button className="flexlink proofbtn" type="button" onClick={() => open("proof")}>
-                <Glyph name="code" />
-                Ver prueba en Lean
+              <button type="button" onClick={() => setAmount(CONTRAST)}>
+                Comparar con un contrato de {money(CONTRAST)} <Glyph name="next" />
               </button>
-              <button
-                className="flexlink sharebtn"
-                type="button"
-                onClick={() => open("share")}
-                title="Compartir escenario"
-                aria-label="Compartir escenario"
-              >
-                <Glyph name="share" />
-                <span>Compartir</span>
-              </button>
-            </div>
+            </details>
           </div>
-          <div className="guide">
-            <h3>Un contrato, dos respuestas.</h3>
+          <div className="chart-deck">
+            <div className="deck-head">
+              <span className="equation">
+                {money(contract)} × {view} % = <b>{cents(active.cap)}</b>
+              </span>
+              <fieldset aria-label="Vista del cálculo" className="plot-toggle">
+                <button type="button" aria-pressed={!curve} onClick={() => setCurve(false)}>
+                  <Glyph name="bars" />
+                  Montos
+                </button>
+                <button type="button" aria-pressed={curve} onClick={() => setCurve(true)}>
+                  <Glyph name="chart" />
+                  Curva
+                </button>
+              </fieldset>
+            </div>
+            {curve ? (
+              <Chart scenario={scenario} onChange={setAmount} />
+            ) : (
+              <Comparison result={active} />
+            )}
+          </div>
+        </div>
+        <div className="finding">
+          <div role="status" aria-live="polite" aria-atomic="true">
+            <strong>
+              {keepFigures(
+                active.gap === 0
+                  ? `El ${view} % coincide con una UIT: ${cents(UIT)}.`
+                  : `Una UIT queda ${cents(Math.abs(active.gap))} ${active.gap > 0 ? "por encima" : "por debajo"} del ${view} %.`,
+              )}
+            </strong>
             <p>
-              Desde{" "}
-              <button type="button" onClick={() => setAmount(law.crossing)}>
-                {money(law.crossing)}
-              </button>{" "}
-              y antes de{" "}
-              <button type="button" onClick={() => setAmount(table.crossing)}>
-                {money(table.crossing)}
-              </button>
-              , cambiar el tope cambia el resultado.
+              {keepFigures(
+                originalCase
+                  ? "La diferencia es un cálculo de economia-pe. La resolución prevé un descuento por pronto pago y no indica cuánto se pagó."
+                  : `En el expediente, el contrato fue de ${money(RECORD)} y la multa impuesta de ${cents(UIT)}. Los controles solo cambian la simulación.`,
+              )}
             </p>
-            <button
-              className="flip flexlink"
-              type="button"
-              onClick={() =>
-                change(
-                  differs
-                    ? { contract, view: view === "4" ? "8" : "4" }
-                    : { contract: CONTRAST, view: "8" },
-                )
-              }
-            >
-              {differs ? `Cambiar al ${view === "4" ? "8" : "4"} %` : "Explorar la franja"}{" "}
-              <Glyph name={differs ? "compare" : "next"} />
-            </button>
           </div>
-        </section>
-      </main>
+          <button className="flexlink sharebtn" type="button" onClick={() => open("share")}>
+            <Glyph name="share" />
+            {shareLabel}
+          </button>
+        </div>
+        <div className="guide" id="pruebas">
+          <h3>¿Cuándo cambia el resultado?</h3>
+          <p>
+            Desde{" "}
+            <button type="button" onClick={() => change({ contract: law.crossing, view: "8" })}>
+              {money(law.crossing)}
+            </button>{" "}
+            y antes de{" "}
+            <button type="button" onClick={() => change({ contract: table.crossing, view: "4" })}>
+              {money(table.crossing)}
+            </button>
+            , una UIT cabe bajo el 8 %, pero supera el 4 %.
+          </p>
+          <button
+            className="flip flexlink"
+            type="button"
+            onClick={() =>
+              change(
+                differs
+                  ? { contract, view: view === "4" ? "8" : "4" }
+                  : { contract: CONTRAST, view: "8" },
+              )
+            }
+          >
+            {differs ? `Cambiar al ${view === "4" ? "8" : "4"} %` : "Probar con S/ 100,000"}{" "}
+            <Glyph name="next" />
+          </button>
+        </div>
+        <div className="method-links">
+          <button type="button" className="flexlink" onClick={() => open("about")}>
+            <Glyph name="method" /> Cómo se calculó
+          </button>
+          <button type="button" className="flexlink" onClick={() => open("proof")}>
+            <Glyph name="code" /> Ver prueba en Lean
+          </button>
+        </div>
+      </section>
       <dialog
         closedby="any"
         ref={dialog}
@@ -282,7 +267,7 @@ export function Laboratory({
       >
         <div className="row modalhead">
           <div className="eyebrow" id="modal-title">
-            {sheet ? titles[sheet] : ""}
+            {sheet === "share" ? shareLabel : sheet ? titles[sheet] : ""}
           </div>
           <button
             className="close"

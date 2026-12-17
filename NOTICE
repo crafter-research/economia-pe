@@ -4,3 +4,5 @@ Copyright (c) 2026 Crafter Research
 Los teoremas mype_umbral y tabla_completa proceden del laboratorio de efectos de leyes-pe (Crafter Research). Los modelos, gráficos e implementación propios se distribuyen bajo la licencia MIT. Los textos legales y documentos enlazados tienen su propia procedencia. El proyecto es independiente y no representa a las entidades públicas citadas.
 
 Referencia metodológica: FormalEcon: A Multi-Agent System for Formal Verification and Problem Solving in Economic Theory, https://arxiv.org/abs/2612.23709. No se atribuyen a esa biblioteca los teoremas de este repositorio.
+
+Los recortes en public/fuentes proceden de las páginas 21, 23 y 26 de la Resolución 09595-2026-TCP-S5 del Tribunal de Contrataciones Públicas, 4 de noviembre de 2026. Los resaltados son de economia-pe. Se ocultaron identificadores personales en el recorte de la página 26. Original: https://cdn.www.gob.pe/uploads/document/file/10918682/8796581-resolucion-n-9595-2026-tcp-s5.pdf

@@ -1,6 +1,12 @@
 import { expect, test } from "bun:test";
-import { cases, corpus, urlOf } from "../lib/catalog";
-import { graphFor, homeMetadata, metadataFor } from "../lib/metadata";
+import { cases, corpus, findingPath, homePath, urlOf } from "../lib/catalog";
+import {
+  findingMetadata,
+  fineMetadata,
+  graphFor,
+  homeMetadata,
+  metadataFor,
+} from "../lib/metadata";
 
 const previewOrigin = "https://economia-pe.crafter.ing";
 
@@ -15,7 +21,7 @@ async function checkImage(name: string) {
 
 test("Cada caso tiene dos notas citables, enlaces alternos y una imagen propia", async () => {
   const pages = new Set<string>(),
-    hashes = new Set([await checkImage("portada")]);
+    hashes = new Set<string>();
   for (const id of cases) {
     expect(corpus[id].sources.length).toBeGreaterThan(0);
     for (const en of [false, true]) {
@@ -45,34 +51,56 @@ test("Cada caso tiene dos notas citables, enlaces alternos y una imagen propia",
       pages.add(urlOf(id, en));
     }
   }
-  expect(hashes.size).toBe(9);
+  expect(hashes.size).toBe(8);
   expect(pages.size).toBe(8);
 });
 
-test("La portada y los escenarios compartidos de multas tienen tarjetas distintas", () => {
+test("Las portadas y el hallazgo no comparten tarjetas ni URL con el caso real", async () => {
+  const hashes = new Set<string>();
+  for (const key of ["portada", "portada-en", "multas", "multas-en", "simulacion", "umbral"])
+    hashes.add(await checkImage(key));
+  expect(hashes.size).toBe(6);
+  for (const en of [false, true]) {
+    const home = homeMetadata(en);
+    expect(home.openGraph?.url).toBe(previewOrigin + homePath(en));
+    expect(home.alternates?.canonical).toBe(home.openGraph?.url);
+    expect(home.alternates?.languages?.en).toBe(`${previewOrigin}/en`);
+    expect(home.openGraph?.images).toMatchObject([
+      { url: `${previewOrigin}/og/portada${en ? "-en" : ""}.png` },
+    ]);
+    expect(home.twitter?.images).toEqual(home.openGraph?.images);
+    expect(urlOf("multas", en)).toBe(`${previewOrigin}${en ? "/en" : ""}/multas`);
+  }
+  expect(findingMetadata().openGraph?.url).toBe(previewOrigin + findingPath);
+});
+
+test("El expediente y las simulaciones de multas tienen sus propias tarjetas", () => {
   for (const query of [
     "",
     "utm_source=web",
+    "c=60000",
+    "c=60000&r=8",
     "r=4",
     "c=100001",
     "c=60000&r=9",
     "c=60000&c=60000",
     "c=60000&r=8&r=8",
   ]) {
-    const page = homeMetadata(new URLSearchParams(query));
-    expect(page.openGraph?.url).toBe(`${previewOrigin}/`);
-    expect(page.openGraph?.title).toBe("La economía del Perú, regla por regla.");
-    expect(page.openGraph?.images).toMatchObject([{ url: `${previewOrigin}/og/portada.png` }]);
+    const page = fineMetadata(new URLSearchParams(query));
+    expect(page.openGraph?.url).toBe(`${previewOrigin}/multas`);
+    expect(page.openGraph?.title).toBe(corpus.multas.title);
+    expect(page.openGraph?.images).toMatchObject([{ url: `${previewOrigin}/og/multas.png` }]);
     expect(page.twitter?.images).toEqual(page.openGraph?.images);
     expect(page.alternates?.canonical).toBe(urlOf("multas"));
   }
   for (const [query, normalized] of [
-    ["c=60000", "c=60000&r=8"],
+    ["c=68750", "c=68750&r=8"],
     ["c=100000&r=4&utm_source=web", "c=100000&r=4"],
   ]) {
-    const page = homeMetadata(new URLSearchParams(query));
-    expect(page.openGraph?.url).toBe(`${previewOrigin}/?${normalized}`);
-    expect(page.openGraph?.images).toEqual(metadataFor("multas").openGraph?.images);
+    const page = fineMetadata(new URLSearchParams(query));
+    expect(page.openGraph?.url).toBe(`${previewOrigin}/multas?${normalized}`);
+    expect(page.openGraph?.title).toContain("Simulación:");
+    expect(page.openGraph?.images).toMatchObject([{ url: `${previewOrigin}/og/simulacion.png` }]);
     expect(page.twitter?.images).toEqual(page.openGraph?.images);
     expect(page.alternates?.canonical).toBe(urlOf("multas"));
   }

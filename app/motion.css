@@ -2,7 +2,7 @@
   --settle: cubic-bezier(0.2, 0.78, 0.22, 1);
   --press: cubic-bezier(0.22, 0.8, 0.3, 1.25);
 
-  scroll-padding-top: 72px;
+  scroll-padding-top: 12px;
   scrollbar-gutter: stable;
 }
 .skip {
@@ -114,31 +114,6 @@ header .lang:hover,
 .print .reveal {
   transform-origin: left center;
   transform-box: fill-box;
-}
-.caseNav svg circle {
-  transform-origin: center;
-  transform-box: fill-box;
-}
-.caseNav {
-  isolation: isolate;
-}
-.caseNav:after {
-  content: "";
-  height: 1px;
-  background: var(--hair);
-  position: absolute;
-  bottom: -1px;
-  inset-inline: 0;
-  z-index: -1;
-}
-.caseNav a:hover svg circle {
-  transform: scale(1.35);
-}
-.caseNav a:hover svg {
-  transform: translateY(-2px);
-}
-.caseNav a:active svg {
-  transform: scale(0.9);
 }
 .lab {
   scroll-margin-top: 6px;
@@ -611,21 +586,7 @@ details[open] > summary::before {
     width: 39px;
     height: 39px;
   }
-  .study .landscape {
-    height: auto;
-    aspect-ratio: 2.65;
-    margin: 0 auto;
-  }
 
-  .study .hero {
-    padding-block: 24px 4px;
-  }
-  .study .title p {
-    font-size: 14px;
-  }
-  .study .caseNav {
-    margin-top: 10px;
-  }
   .study .source {
     gap: 22px;
   }
@@ -655,43 +616,22 @@ details[open] > summary::before {
   header .row {
     min-height: 62px;
   }
-  .hero {
-    padding: 25px 0;
-  }
-  .hero h1 {
-    margin-block: 13px 14px;
-  }
   .lab {
     padding-top: 24px;
   }
   .lab h2 {
     margin-block: 12px 18px;
   }
-  .caseNav a {
-    min-height: 54px;
-  }
   .actions {
     margin-top: 11px;
   }
 }
 @media (min-width: 921px) and (max-height: 810px) {
-  .hero h1 {
-    font-size: clamp(49px, 5.05vw, 62px);
-  }
-  .hero .title p {
-    font-size: 16px;
-  }
-  .hero {
-    padding: 19px 0 22px;
-  }
   .lab h2 {
     font-size: 36px;
   }
   .lab .verdict {
     padding-block: 14px;
-  }
-  .caseNav a {
-    min-height: 50px;
   }
 }
 
@@ -707,9 +647,6 @@ details[open] > summary::before {
   }
   .fines .verdict {
     padding-block: 16px;
-  }
-  .hero .eyebrow {
-    margin-bottom: 0;
   }
 }
 @media (min-width: 921px) and (max-height: 840px) {
@@ -735,9 +672,6 @@ details[open] > summary::before {
   }
   .fines fieldset {
     margin-top: 11px;
-  }
-  .hero:where(:not(.study .hero)) {
-    padding-block: 17px 19px;
   }
 }
 @media (max-width: 920px) {
@@ -800,17 +734,11 @@ details[open] > summary::before {
   .study .lab .canon-caveat {
     margin-top: 14px;
   }
-  .hero .title p {
-    max-width: 42ch;
-  }
   .fines .controls .field {
     font-size: 13px;
   }
   .lab .chart .legend {
     gap: 8px;
-  }
-  .hero .title h1 {
-    line-height: 1.02;
   }
   .fines .legend .key {
     font-size: 12px;
@@ -878,32 +806,18 @@ details[open] > summary::before {
   .function-label {
     animation: ink-in 450ms ease-out 530ms backwards;
   }
-  .hero .title > *,
   .lab .caseLabel,
   .lab h2 {
     animation: type-in 460ms var(--settle) backwards;
   }
-  .hero .title h1 {
-    animation-delay: 45ms;
-  }
-  .hero .title p {
-    animation-delay: 90ms;
-  }
-  .caseNav a::before,
   header nav :where(a, button)::after,
   .icon,
   .documents .page,
   summary::before,
-  .canon-cell,
-  .caseNav circle {
+  .canon-cell {
     transition:
       transform 260ms var(--settle),
       opacity 180ms;
-  }
-  .caseNav svg {
-    transition:
-      transform 260ms var(--press),
-      color 160ms;
   }
   .hatched,
   .strip,

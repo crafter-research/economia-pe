@@ -40,7 +40,6 @@ const landscape = `<defs>
 <rect x="420" width="371" height="630" fill="url(#fade)"/>`;
 
 const plots = {
-  portada: { line: "M685 108C732 237 815 326 918 387S1114 470 1225 487", x: 918, y: 387 },
   multas: {
     line: "M678 101C717 249 762 326 855 375S1078 441 1220 449",
     x: 855,
@@ -52,13 +51,12 @@ const plots = {
   canon: { line: "M669 492H710V456H839V366H1045V222H1174V132", x: 839, y: 366 },
 };
 
-function graph(id: Case | "portada") {
+function graph(id: Case) {
   const { line, x, y } = plots[id];
   const guide = "guide" in plots[id] ? plots[id].guide : `M666 ${y}H${x}`;
   return `<g fill="none" stroke-linejoin="round" stroke-linecap="round">
     <path d="${guide} M${x} ${y}V551" stroke="${paper}" stroke-width="4.5" opacity=".75"/>
     <path d="${guide} M${x} ${y}V551" stroke="${ink}" stroke-width="2.3" stroke-dasharray="5 7"/>
-    ${id === "portada" ? `<text x="717" y="130" fill="${ink}" font-size="28" font-style="italic" font-family="Times New Roman, Liberation Serif, serif">f (x)</text>` : ""}
     <path d="${line}" stroke="${paper}" stroke-width="10"/>
     <path d="${line}" stroke="${red}" stroke-width="4.5"/>
     <circle cx="${x}" cy="${y}" r="16" fill="${paper}"/>
@@ -66,12 +64,48 @@ function graph(id: Case | "portada") {
   </g>`;
 }
 
+const scan = (await sharp("public/fuentes/tcp-26.webp").resize(970).png().toBuffer()).toString(
+  "base64",
+);
+const documentCover = `
+  <rect width="1200" height="630" fill="${paper}"/>
+  <defs>
+    <linearGradient id="edge" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/><stop offset="1" stop-color="white"/></linearGradient>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1" fill="#c7c6ba"/></pattern>
+    <pattern id="hatch" width="8" height="5" patternUnits="userSpaceOnUse"><rect width="8" height="1" fill="${paper}"/></pattern>
+  </defs>
+  <rect x="653" y="60" width="560" height="505" fill="url(#dots)"/>
+  <circle cx="1052" cy="186" r="145" fill="${red}"/>
+  <circle cx="1052" cy="186" r="145" fill="url(#hatch)"/>
+  <g transform="translate(667 143) rotate(4 244 167)"><rect width="502" height="345" rx="4" fill="#edeadf" stroke="#cdc8bb" stroke-width="1.5"/></g>
+  <g transform="translate(650 131) rotate(-4 244 167)">
+    <rect x="1" y="8" width="505" height="351" fill="#342a16" opacity=".09" rx="6"/>
+    <rect width="505" height="351" rx="4" fill="white" stroke="#cbc9bf" stroke-width="1.5"/>
+    <image x="10" y="16" width="485" height="313" xlink:href="data:image/png;base64,${scan}"/>
+    <rect x="9" y="290" width="488" height="40" fill="url(#edge)"/>
+    <path fill="#f5a657" opacity=".36" d="M278 200l65 -1 -2 13 -64 1Z"/>
+    <path d="M278 213q30 -2 62 -1" stroke="${red}" stroke-width="1.8"/>
+  </g>
+  <text x="670" y="537" font-size="17" letter-spacing="1.4" font-family="Menlo,monospace" fill="${ink}">RES. 09595-2026-TCP-S5  ·  P. 26</text>`;
+
+const sol = (await sharp("public/sol.svg").resize(740).png().toBuffer()).toString("base64");
+const coinCover = `${landscape}
+  <path d="M640 477Q800 528 962 428T1170 226" stroke="${red}" fill="none" stroke-width="2"/>
+  <circle cx="640" cy="477" r="5" fill="${paper}" stroke="${red}" stroke-width="2"/>
+  <circle cx="1170" cy="226" r="5" fill="${paper}" stroke="${red}" stroke-width="2"/>
+  <image x="690" y="134" width="362" height="362" transform="rotate(-12 871 315)" xlink:href="data:image/png;base64,${sol}"/>`;
+
 type Headline = [string, string, string, string];
-const cards: Record<Case | "portada", Headline[]> = {
-  portada: [["LABORATORIO DE ECONOMÍA FORMAL", "La economía", "del Perú,", "regla por regla."]],
+const cards: Record<Case | "portada" | "simulacion" | "umbral", Headline[]> = {
+  portada: [
+    ["LABORATORIO DE ECONOMÍA PERUANA", "¿Qué", "cambia por", "un sol?"],
+    ["PERUVIAN ECONOMICS LAB", "What", "changes with", "one sol?"],
+  ],
+  simulacion: [["SIMULACIÓN   /   MULTAS MYPE", "¿Cuándo se", "alcanza el mínimo", "de una UIT?"]],
+  umbral: [["HALLAZGO 01   /   MULTAS MYPE", "Cuando la", "multa mínima", "supera el tope"]],
   multas: [
-    ["01   /   MULTAS MYPE", "¿Qué pasa si", "el mínimo", "supera el tope?"],
-    ["01   /   PUBLIC PROCUREMENT", "Can a fine’s", "minimum", "exceed its cap?"],
+    ["MULTA A UNA MYPE", "¿Por qué S/ 5,500", "si el 8 % daba", "S/ 4,800?"],
+    ["PUBLIC PROCUREMENT", "Why S/ 5,500", "when 8% was", "S/ 4,800?"],
   ],
   renta: [
     ["02   /   IMPUESTO A LA RENTA", "¿Ganar más", "puede dejarte", "con menos?"],
@@ -87,7 +121,7 @@ const cards: Record<Case | "portada", Headline[]> = {
   ],
 };
 
-async function headline([label, first, second, accent]: Headline) {
+async function headline([label, first, second, accent]: Headline, cover: boolean) {
   const lines = [first, second, accent]
     .map(
       (line, i) =>
@@ -98,7 +132,7 @@ async function headline([label, first, second, accent]: Headline) {
     .trim({ threshold: 2 })
     .png()
     .toBuffer({ resolveWithObject: true });
-  const scale = Math.min(1.06, 1160 / info.width);
+  const scale = Math.min(1.06, (cover ? 1080 : 1160) / info.width);
   return `${mark}
     <text x="121" y="88" fill="${ink}" font-family="Helvetica Neue, Arial, sans-serif" font-weight="bold" letter-spacing="-1.7" font-size="37">economia-pe</text>
     <path stroke="#c8c8bf" stroke-width="1.5" d="M360 58V93"/>
@@ -113,7 +147,13 @@ async function headline([label, first, second, accent]: Headline) {
 for (const id of Object.keys(cards) as (keyof typeof cards)[]) {
   for (const [index, copy] of cards[id].entries()) {
     const path = `public/og/${id}${index ? "-en" : ""}.png`;
-    const image = svg(landscape + graph(id) + (await headline(copy)));
+    const art =
+      id === "portada"
+        ? coinCover
+        : id === "multas"
+          ? documentCover
+          : landscape + graph(id === "simulacion" || id === "umbral" ? "multas" : id);
+    const image = svg(art + (await headline(copy, art === documentCover)));
     const { size } = await sharp(image)
       .resize(1200, 630)
       .png({ palette: true, effort: 8, colours: 96, dither: 0 })

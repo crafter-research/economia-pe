@@ -6,6 +6,7 @@ import "./finish.css";
 import "./collection.css";
 import "./motion.css";
 import "./theme.css";
+import "./editorial.css";
 
 export const metadata: Metadata = {
   applicationName: "economia-pe",

@@ -1,29 +1,61 @@
 export const site = "https://economia-pe.crafter.ing";
 export const repo = "https://github.com/crafter-research/economia-pe";
+export const ruling = "09595-2026-TCP-S5";
+export const folio = (page: number) =>
+  `https://cdn.www.gob.pe/uploads/document/file/10918682/8796581-resolucion-n-9595-2026-tcp-s5.pdf#page=${page}`;
+export const evidence = [
+  {
+    page: 1,
+    name: "La oferta adjudicada",
+    en: "Winning bid",
+    detail: "S/ 60,000 por el servicio contratado",
+  },
+  {
+    page: 21,
+    name: "El 8 % y la UIT",
+    en: "8% ceiling and tax unit",
+    detail: "Art. 89 de la Ley 32069 y nota 9",
+  },
+  {
+    page: 22,
+    name: "La tabla del reglamento",
+    en: "Regulatory table",
+    detail: "Art. 364.6 y acreditación como MYPE",
+  },
+  {
+    page: 23,
+    name: "El criterio de la Sala",
+    en: "Tribunal’s reasoning and contract",
+    detail: "Fundamentos 34 a 36 y monto del contrato",
+  },
+  {
+    page: 26,
+    name: "La multa impuesta",
+    en: "Fine imposed",
+    detail: "Decisión y condiciones de pronto pago",
+  },
+] as const;
 export const corpus = {
   multas: {
     name: "Multas MYPE",
     file: "Multas",
-    title: "Multas MYPE: ¿cuándo supera una UIT el tope?",
+    title: "¿Por qué la multa fue de S/ 5,500 si el 8 % daba S/ 4,800?",
     description:
-      "Compara el mínimo de una UIT con los topes de 8 % y 4 % para multas MYPE en Perú. Explora un expediente real y revisa la prueba en Lean 4.",
+      "El Tribunal aplicó el mínimo de una UIT. Revisa la multa de S/ 5,500, el 8 % de la oferta de S/ 60,000 y de dónde sale la diferencia de S/ 700.",
     summary:
-      "La franja empieza en S/ 68,750 y termina antes de S/ 137,500. Allí una UIT cabe bajo el tope del 8 %, pero no bajo el del 4 %.",
-    en: "When does a minimum fine exceed its cap in Peru?",
+      "La Sala impuso una multa de S/ 5,500. El 8 % de la oferta adjudicada de S/ 60,000 equivale a S/ 4,800. La diferencia de S/ 700 es un cálculo propio. No consta cuánto se pagó.",
+    en: "Why was the fine S/ 5,500 when 8% came to S/ 4,800?",
     enDesc:
-      "A public procurement case in Peru shows why a one-UIT fine can exceed a percentage ceiling. Inspect both thresholds and the underlying Lean proofs.",
+      "Peru’s tribunal imposed a minimum fine of one tax unit. Check the ruling, the S/ 60,000 bid and the S/ 700 difference against the official record.",
     answer:
-      "For contracts from S/ 68,750 up to but not including S/ 137,500, a minimum fine of S/ 5,500 fits under an 8% ceiling but exceeds a 4% ceiling.",
+      "The tribunal imposed a S/ 5,500 fine. Eight percent of the winning S/ 60,000 bid is S/ 4,800. The S/ 700 difference is our calculation, not proof of payment.",
     method:
-      "We require the floor and the 8% cap to hold simultaneously, then add the 1% to 4% row cited for this specific infringement. Divide the floor by each cap rate to recover the thresholds. At S/ 100,000 the ceilings are S/ 8,000 and S/ 4,000.",
+      "The 8% ceiling refers to the bid. The tribunal used 1% to 4% of the contract for this specific infringement. Both amounts were S/ 60,000. Keeping them equal, divide the minimum fine by 0.08 and 0.04 to find the thresholds: S/ 68,750 and S/ 137,500.",
     limit:
-      "In Resolution 09595-2026-TCP-S5, the tribunal gave priority to the one-UIT minimum and imposed S/ 5,500 on a S/ 60,000 contract. The arithmetic does not establish whether the decision was lawful or whether another contract would be treated the same way.",
-    sources: [
-      [
-        "Tribunal de Contrataciones Públicas · 09595-2026-TCP-S5",
-        "https://cdn.www.gob.pe/uploads/document/file/10918682/8796581-resolucion-n-9595-2026-tcp-s5.pdf#page=21",
-      ],
-    ],
+      "The tribunal prioritized the minimum fine of one tax unit. The ruling allows a conditional prompt payment discount. Our calculation does not establish the amount paid, the legality of the decision or how another case would be decided.",
+    sources: evidence.map(
+      ({ page, name }) => [`${name} · Res. ${ruling}, p. ${page}`, folio(page)] as const,
+    ),
   },
   renta: {
     name: "Renta · SUNAT",
@@ -113,6 +145,7 @@ export const corpus = {
 } as const;
 export type Case = keyof typeof corpus;
 export const cases = Object.keys(corpus) as Case[];
-export const pathOf = (key: Case, en = false) =>
-  `${en ? "/en" : ""}${key === "multas" ? "" : `/${key}`}` || "/";
+export const homePath = (en = false) => (en ? "/en" : "/");
+export const findingPath = "/hallazgos/multas-mype";
+export const pathOf = (key: Case, en = false) => `${en ? "/en" : ""}/${key}`;
 export const urlOf = (key: Case, en = false) => site + pathOf(key, en);

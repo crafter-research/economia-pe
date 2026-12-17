@@ -55,7 +55,8 @@ export function parseScenario(params: URLSearchParams): Scenario {
     return original;
   return { contract: Number(c), view: v };
 }
-export const permalink = ({ contract, view }: Scenario) => `/?c=${contract}&r=${view}#simulador`;
+export const permalink = ({ contract, view }: Scenario) =>
+  `/multas?c=${contract}&r=${view}#simulador`;
 
 export function description(s: Scenario) {
   const { law, table } = compare(s.contract);

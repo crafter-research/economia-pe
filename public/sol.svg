@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-144 -144 288 288" width="576" height="576">
+<title>Moneda de un sol de economia-pe</title>
+<defs>
+<pattern id="copper" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0V4" stroke="#68471f" stroke-width="1.7"/></pattern>
+<linearGradient id="metal" x1="0" y1="0" x2=".95" y2="1"><stop stop-color="#ac8146"/><stop offset=".22" stop-color="#f0d6a1"/><stop offset=".48" stop-color="#ffebbb"/><stop offset=".81" stop-color="#c9a770"/><stop offset="1" stop-color="#fce8bd"/></linearGradient>
+<path id="wave" d="M-13 -86Q-26 -115 0 -108T13 -86Q24 -57 0 -62T-13 -86Z" fill="none" stroke-width=".75"/>
+<path id="rim" d="M-102 0A102 102 0 1 1 102 0"/>
+<path id="bottom" d="M-111 0a111 111 0 0 0 222 0"/>
+</defs>
+<g class="medal" stroke="#594021" fill="url(#metal)">
+<circle cx="-5" cy="8" r="130" fill="#634421" stroke-width="2"/><circle cx="-5" cy="8" r="126" fill="none" stroke="#c39b60" stroke-width="8" stroke-dasharray="1.6 2.4"/>
+<circle r="130" stroke-width="1.8"/><circle r="126.5" stroke-width="2.2" stroke="#fff0c8"/><circle r="124" fill="none"/><circle r="116" stroke-width=".7" fill="none"/><g fill="#614825" stroke="none"><circle r="120" fill="none" stroke="#614825" stroke-linecap="round" stroke-width="2.3" stroke-dasharray="0.01 6.97"/></g>
+<circle r="96" fill="url(#copper)" opacity=".38"/><g transform="scale(.89)" opacity=".62"><use xlink:href="#wave" transform="rotate(0)"/>
+<use xlink:href="#wave" transform="rotate(15)"/>
+<use xlink:href="#wave" transform="rotate(30)"/>
+<use xlink:href="#wave" transform="rotate(45)"/>
+<use xlink:href="#wave" transform="rotate(60)"/>
+<use xlink:href="#wave" transform="rotate(75)"/>
+<use xlink:href="#wave" transform="rotate(90)"/>
+<use xlink:href="#wave" transform="rotate(105)"/>
+<use xlink:href="#wave" transform="rotate(120)"/>
+<use xlink:href="#wave" transform="rotate(135)"/>
+<use xlink:href="#wave" transform="rotate(150)"/>
+<use xlink:href="#wave" transform="rotate(165)"/>
+<use xlink:href="#wave" transform="rotate(180)"/>
+<use xlink:href="#wave" transform="rotate(195)"/>
+<use xlink:href="#wave" transform="rotate(210)"/>
+<use xlink:href="#wave" transform="rotate(225)"/>
+<use xlink:href="#wave" transform="rotate(240)"/>
+<use xlink:href="#wave" transform="rotate(255)"/>
+<use xlink:href="#wave" transform="rotate(270)"/>
+<use xlink:href="#wave" transform="rotate(285)"/>
+<use xlink:href="#wave" transform="rotate(300)"/>
+<use xlink:href="#wave" transform="rotate(315)"/>
+<use xlink:href="#wave" transform="rotate(330)"/>
+<use xlink:href="#wave" transform="rotate(345)"/></g>
+<circle r="88" stroke-width="1.6"/><circle r="84.5" fill="url(#copper)" stroke-width=".7"/>
+<circle r="76" stroke-width="1.6"/><circle r="72.5" fill="none" stroke-width=".7"/>
+<g fill="#503619" stroke="none" font-family="Georgia,serif" text-anchor="middle"><text font-size="12.5" letter-spacing="4.4"><textPath startOffset="50%" xlink:href="#rim">ECONOMIA-PE</textPath></text>
+<text font-size="12" letter-spacing="3.6"><textPath startOffset="50%" xlink:href="#bottom">PERÚ · 2026</textPath></text>
+<text font-size="114" x="0" y="23" fill="#fff2cf">1</text><text font-size="114" x="-2" y="21">1</text>
+<text font-size="20" letter-spacing="4" x="2" y="49">SOL</text>
+<path d="M-55 10h24m62 0h24M-53 15h20m66 0h20M-51 20h15m72 0h15" stroke="#674422" stroke-width="1"/>
+</g></g>
+</svg>

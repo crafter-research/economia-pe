@@ -1,7 +1,10 @@
-import receipt from "../public/verificacion.json";
 import { bands, cents, compare, money, percentage, type Scenario, UIT } from "./model";
 
-export async function poster(canvas: HTMLCanvasElement, { contract, view }: Scenario) {
+import { isRecord } from "./report";
+
+export async function poster(canvas: HTMLCanvasElement, scenario: Scenario) {
+  const { contract, view } = scenario;
+  const real = isRecord(scenario);
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("No hay lienzo");
   const [andes, mark] = await Promise.all(
@@ -35,8 +38,14 @@ export async function poster(canvas: HTMLCanvasElement, { contract, view }: Scen
   ctx.textAlign = "left";
   rect(56, 108, 1088, 1, dark);
   ctx.drawImage(andes, 614, 120, 545, 263);
-  text("01   /   MULTA MYPE   ·   SIMULACIÓN", 56, 165, "20px monospace", red);
-  text(`Contrato de ${money(contract)}`, 54, 241, "56px Times New Roman", dark, 560);
+  text(
+    real ? "01   /   MULTA MYPE   ·   EXPEDIENTE REAL" : "01   /   MULTA MYPE   ·   SIMULACIÓN",
+    56,
+    165,
+    "20px monospace",
+    red,
+  );
+  text(`Oferta y contrato: ${money(contract)}`, 54, 241, "45px Times New Roman", dark, 560);
   text(`Una UIT pesa ${percentage(contract)}.`, 54, 307, "italic 58px Times New Roman", red, 554);
   text(`Mínimo de una UIT: ${cents(UIT)}`, 57, 362, "26px Arial", muted);
   rect(56, 405, 1088, 1, dark);
@@ -49,7 +58,7 @@ export async function poster(canvas: HTMLCanvasElement, { contract, view }: Scen
       accent = r.compatible ? green : red;
     if (active) rect(56, top + 4, 5, 43, red);
     text(
-      rate === 8 ? "Ley · 8 %" : "Con reglamento · 4 %",
+      rate === 8 ? "Oferta · 8 %" : "Contrato · 4 %",
       76,
       top + 34,
       `${active ? "bold " : ""}25px Arial`,
@@ -73,17 +82,25 @@ export async function poster(canvas: HTMLCanvasElement, { contract, view }: Scen
     : law.compatible
       ? "Una UIT cabe bajo los dos topes."
       : "Una UIT supera los dos topes.";
-  text(headline, 56, 642, "47px Times New Roman", dark);
+  text(
+    real ? "Una UIT supera en S/ 700 al 8 % de la oferta." : headline,
+    56,
+    642,
+    "47px Times New Roman",
+    dark,
+  );
   rect(56, 682, 1088, 1, dark);
   text(
-    "Modelo aritmético. No determina qué regla prevalece ni predice una sanción.",
+    real
+      ? "La Sala aplicó el mínimo de una UIT. No consta cuánto se pagó."
+      : "Modelo aritmético. No determina qué regla prevalece ni predice una sanción.",
     56,
     730,
     "25px Arial",
     dark,
   );
   text(
-    `Referencia: Res. 09595-2026-TCP-S5  ·  Lean ${receipt.toolchain}  ·  SHA-256 ${receipt.sha256.slice(0, 12)}`,
+    "Caso real: multa de S/ 5,500 sobre S/ 60,000. Res. 09595-2026-TCP-S5, pp. 1, 21, 23 y 26.",
     56,
     783,
     "20px monospace",

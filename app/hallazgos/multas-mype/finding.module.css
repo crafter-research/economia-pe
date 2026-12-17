@@ -1,0 +1,473 @@
+.paper {
+  --gutter: clamp(32px, 6vw, 94px);
+}
+.hero,
+.experiment,
+.source,
+.proof {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--gutter);
+  align-items: center;
+  padding-block: clamp(40px, 4.5vw, 70px);
+  scroll-margin-top: 12px;
+}
+.hero h1 {
+  font-size: clamp(50px, 5.7vw, 84px);
+  line-height: 0.97;
+  margin: 24px 0;
+  letter-spacing: -0.055em;
+  text-wrap: balance;
+}
+.hero h1 em {
+  white-space: nowrap;
+}
+.hero p {
+  max-width: 48ch;
+}
+.plot {
+  min-width: 0;
+}
+.plot svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+.annotation {
+  font-weight: 530;
+  paint-order: stroke;
+  stroke: var(--paper);
+  stroke-width: 5px;
+}
+.numeral {
+  font-family: var(--serif);
+  letter-spacing: -0.045em;
+}
+.plot figcaption {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 12px;
+}
+.plot span {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.plot span::before {
+  content: "";
+  width: 17px;
+  height: 12px;
+  background: repeating-linear-gradient(123deg, var(--red) 0 1.3px, var(--accent-fill) 1.3px 4px);
+}
+.plot span:where(:last-child)::before {
+  background: repeating-linear-gradient(0deg, var(--green) 0 1.3px, var(--positive-fill) 1.3px 4px);
+}
+.experiment,
+.source,
+.proof {
+  border-top: 1px solid var(--ink);
+}
+.experiment {
+  padding-block: clamp(34px, 3.4vw, 54px);
+}
+.paper h2 {
+  font-size: clamp(32px, 3vw, 44px);
+  letter-spacing: -0.045em;
+  line-height: 1.09;
+  margin: 15px 0 12px;
+}
+.paper :where(.source, .proof, .experiment) p {
+  color: var(--muted);
+  max-width: 55ch;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+.paper :where(p) + p {
+  margin-top: 15px;
+}
+.paper :where(p) a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--axis);
+  text-underline-offset: 3px;
+}
+.paper :where(p) a:where(:hover) {
+  color: var(--red);
+  text-decoration-color: currentColor;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 24px;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 4px;
+  isolation: isolate;
+  position: relative;
+}
+.steps::before {
+  content: "";
+  position: absolute;
+  inset: 4px auto 4px 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 7px;
+  background: var(--ink);
+  z-index: -1;
+}
+.steps:has(:nth-child(2) input:checked)::before {
+  transform: translateX(100%);
+}
+.steps:has(:nth-child(3) input:checked)::before {
+  transform: translateX(200%);
+}
+.steps label {
+  position: relative;
+  text-align: center;
+  padding: 12px 2px;
+  display: grid;
+  gap: 3px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.steps label:has(:focus-visible) {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+.steps input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+.steps span {
+  color: var(--muted);
+  font-size: 13px;
+}
+.steps b {
+  font-size: clamp(15px, 1.4vw, 19px);
+  font-weight: 550;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+.steps label:hover {
+  color: var(--red);
+}
+.steps label:has(:checked),
+.steps :where(label:has(:checked)) span {
+  color: var(--paper);
+}
+.result {
+  --signal: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.result[data-none="true"] {
+  --signal: var(--red);
+}
+.readout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.readout strong {
+  font: italic clamp(29px, 3vw, 46px) / 1.05 var(--serif);
+  color: var(--signal);
+  letter-spacing: -0.045em;
+}
+.readout span {
+  text-align: right;
+  font-size: 13px;
+  color: var(--muted);
+}
+.readout b {
+  display: block;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 550;
+  letter-spacing: -0.025em;
+}
+.coins {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  margin: 22px 0 16px;
+  gap: clamp(3px, 1.3vw, 18px);
+}
+.coins div {
+  text-align: center;
+}
+.coins span {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px dashed var(--axis);
+  border-radius: 50%;
+  background: repeating-linear-gradient(130deg, var(--surface) 0 1px, transparent 1px 4px);
+}
+.coins span::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: repeating-linear-gradient(130deg, transparent 0 3px, #ffffff35 3px 4px), var(--green);
+  outline: 1px solid var(--paper);
+  outline-offset: -4px;
+  opacity: 0;
+  transform: scale(0.55);
+}
+.coins [data-active="true"] span::before {
+  opacity: 1;
+  transform: scale(1);
+}
+.coins small {
+  display: block;
+  color: var(--muted);
+  font: 13px / 1 var(--mono);
+  margin-top: 9px;
+}
+.coins [data-active="true"] small {
+  color: var(--green);
+}
+.result p {
+  min-height: 3.2em;
+}
+.source > :where(div) > a {
+  margin-top: 22px;
+  min-height: 42px;
+  color: var(--red);
+  font-size: 15px;
+  width: fit-content;
+}
+.source figure {
+  width: 92%;
+  justify-self: center;
+}
+.proof {
+  align-items: start;
+}
+.reproduce {
+  padding: 22px 26px;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  min-width: 0;
+}
+.reproduce h3 {
+  font-size: 28px;
+  margin: 0 0 12px;
+}
+.reproduce p {
+  font-size: 15px;
+}
+.downloads {
+  display: flex;
+  align-items: center;
+  gap: 10px 26px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  padding: 15px 0;
+}
+.downloads a {
+  min-height: 36px;
+}
+.reproduce details {
+  border-top: 1px solid var(--hair);
+  padding-top: 12px;
+}
+.reproduce summary {
+  min-height: 36px;
+}
+.reproduce details p {
+  margin-top: 12px;
+}
+.reproduce code {
+  font-size: 13px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .slope {
+    stroke-dasharray: 600;
+    animation: draw 750ms var(--settle) backwards;
+  }
+  .areas {
+    animation: reveal 600ms ease-out 180ms backwards;
+  }
+  .point {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: markPoint 380ms var(--press) 400ms backwards;
+  }
+  .steps::before {
+    transition: transform 290ms var(--settle);
+  }
+  .steps label,
+  .steps span,
+  .readout strong {
+    transition: color 185ms;
+  }
+  .coins span::before {
+    transition:
+      opacity 160ms,
+      transform 310ms var(--press);
+    transition-delay: inherit;
+  }
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 600;
+  }
+}
+@media (max-width: 980px) {
+  .paper {
+    --gutter: 32px;
+  }
+  .readout strong {
+    font-size: 28px;
+  }
+  .hero h1 {
+    font-size: clamp(42px, 5.4vw, 53px);
+  }
+  .coins {
+    gap: 7px;
+  }
+  .plot figcaption {
+    font-size: 13px;
+  }
+  .readout span {
+    font-size: 12px;
+  }
+  .readout b {
+    font-size: 17px;
+  }
+}
+@media (max-width: 800px) {
+  .hero,
+  .experiment,
+  .source,
+  .proof {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    padding-block: 32px;
+  }
+  .paper {
+    max-width: 610px;
+  }
+  .navExperiment {
+    display: none;
+  }
+  .hero h1 {
+    font-size: clamp(41px, 9.9vw, 66px);
+    margin: 18px 0 15px;
+  }
+  .plot {
+    max-width: 490px;
+    width: 100%;
+    justify-self: center;
+  }
+  .plot figcaption {
+    margin-top: 4px;
+  }
+  .paper h2 {
+    margin: 12px 0;
+  }
+  .steps {
+    margin-top: 19px;
+  }
+  .steps label {
+    padding: 10px 1px;
+  }
+  .steps b {
+    font-size: 16px;
+  }
+  .steps span {
+    font-size: 12px;
+  }
+  .coins {
+    margin: 16px 0;
+    gap: 9px;
+  }
+  .coins small {
+    font-size: 12px;
+  }
+  .source figure {
+    max-width: 440px;
+    width: 98%;
+  }
+  .hero :global(.proofbtn) {
+    width: fit-content;
+  }
+  .paper :where(.source, .proof, .experiment) p {
+    font-size: 15px;
+  }
+  .reproduce {
+    padding: 17px;
+  }
+}
+@media (max-width: 450px) {
+  .annotation {
+    font-size: 20px;
+  }
+  .hero,
+  .experiment,
+  .source,
+  .proof {
+    padding-block: 26px;
+  }
+  .coins {
+    gap: 6px;
+  }
+  .coins small {
+    font-size: 11px;
+  }
+  .result p {
+    min-height: 4.8em;
+  }
+  .downloads {
+    gap: 6px 19px;
+  }
+  .downloads a {
+    font-size: 13px;
+  }
+}
+@media (max-width: 374px) {
+  .hero h1 {
+    font-size: 37px;
+  }
+  .steps b {
+    font-size: 14px;
+  }
+  .steps span {
+    font-size: 11px;
+  }
+  .readout strong {
+    font-size: 24px;
+  }
+  .readout span {
+    font-size: 11px;
+  }
+  .readout b {
+    font-size: 15px;
+  }
+  .coins {
+    gap: 4px;
+  }
+  .plot figcaption {
+    gap: 18px;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes markPoint {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}

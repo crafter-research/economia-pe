@@ -355,7 +355,7 @@ export function Renta({ initial }: { initial: Record<string, string> }) {
           <p>
             {tope
               ? `La base llega a 60 UIT (${money(MAX)}). Ni en el tramo de 30 % un sol adicional resta: pagas 30 céntimos y conservas ${left}.`
-              : `De ${money(base)} a ${money(salto)} el impuesto sube ${rate} céntimos. Tu tasa efectiva es ${efectiva(base).toFixed(2)} % y tu neto después de este impuesto, ${cents(neto(base))}.`}
+              : `Con una base de ${money(base)}, tu tasa efectiva es ${efectiva(base).toFixed(2)} %. Si la base sube a ${money(salto)}, el impuesto aumenta ${rate} céntimos y el neto pasa de ${cents(neto(base))} a ${cents(neto(salto))}.`}
           </p>
         </div>
       </div>

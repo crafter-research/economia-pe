@@ -1,45 +1,41 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { type Case, cases, corpus, pathOf, repo } from "../../../lib/catalog";
-import { metadataFor } from "../../../lib/metadata";
-import { Cases } from "../../case-nav";
-import { Engraving } from "../../engraving";
+import { homeMetadata, metadataFor } from "../../../lib/metadata";
+import { Edition } from "../../edition";
 import { Footer, Header, Schema, Sources } from "../../library";
+import { FurtherReading, Report } from "../../report";
 
 type Params = { params: Promise<{ slug?: string[] }> };
-const resolve = (slug?: string[]): Case => {
-  if (!slug?.length) return "multas";
-  if (slug.length === 1 && (slug[0] === "renta" || slug[0] === "pensiones" || slug[0] === "canon"))
-    return slug[0];
+const resolve = (slug?: string[]): Case | null => {
+  if (!slug?.length) return null;
+  const id = cases.find((key) => key === slug[0]);
+  if (slug.length === 1 && id) return id;
   notFound();
 };
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return cases.map((id) => ({ slug: id === "multas" ? [] : [id] }));
+  return [{ slug: [] }, ...cases.map((id) => ({ slug: [id] }))];
 }
 export async function generateMetadata({ params }: Params) {
-  return metadataFor(resolve((await params).slug), true);
+  const id = resolve((await params).slug);
+  return id ? metadataFor(id, true) : homeMetadata(true);
 }
 export default async function Page({ params }: Params) {
-  const id = resolve((await params).slug),
-    c = corpus[id];
+  const id = resolve((await params).slug);
+  if (!id)
+    return (
+      <div lang="en">
+        <Edition en />
+      </div>
+    );
+  const c = corpus[id];
   return (
     <div lang="en">
       <Schema id={id} en />
       <Header id={id} en />
       <main className="wrap study english">
-        <section className="hero">
-          <div className="title">
-            <div className="eyebrow">
-              <span className="flag" />
-              Formal economics · Research note
-            </div>
-            <h1>{c.en}</h1>
-            <p>{c.answer}</p>
-          </div>
-          <Engraving id={id} />
-        </section>
-        <Cases id={id} en />
+        <Report id={id} en />
         <section className="source" id="simulador">
           <article>
             <h2>How the calculation works</h2>
@@ -65,6 +61,7 @@ export default async function Page({ params }: Params) {
             <a href="/pruebas.json">Verification record</a>
           </div>
         </div>
+        <FurtherReading id={id} en />
       </main>
       <Footer id={id} en />
     </div>
