@@ -24,6 +24,7 @@ import { Glyph } from "./glyph";
 import { mark } from "./mark";
 import { Method, Proof } from "./proof";
 import { Share } from "./share";
+import { ThemeSwitch } from "./theme-switch";
 
 const titles = { proof: "Prueba aritmética", about: "Cómo funciona", share: "Compartir escenario" };
 type Sheet = keyof typeof titles;
@@ -39,13 +40,23 @@ function Header({ open }: { open: (view: Sheet) => void }) {
         </a>
         <nav aria-label="Principal">
           <a href="#simulador">Simulador</a>
-          <button type="button" onClick={() => open("proof")}>
-            Pruebas
+          <button
+            type="button"
+            className="nav-proof"
+            aria-label="Pruebas"
+            onClick={() => open("proof")}
+          >
+            <Glyph name="code" />
+            <span>Pruebas</span>
           </button>
-          <a href="#fuentes">Fuentes</a>
+          <a className="nav-sources" aria-label="Fuentes" href="#fuentes">
+            <Glyph name="sources" />
+            <span>Fuentes</span>
+          </a>
           <Link className="lang" href="/en">
             EN
           </Link>
+          <ThemeSwitch />
           <button
             type="button"
             className="method flexlink"

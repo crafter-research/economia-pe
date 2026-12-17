@@ -2,6 +2,7 @@ import Link from "next/link";
 import { type Case, corpus, pathOf, repo } from "../lib/catalog";
 import { graphFor } from "../lib/metadata";
 import { mark } from "./mark";
+import { ThemeSwitch } from "./theme-switch";
 
 export function Schema({ id, en = false }: { id: Case; en?: boolean }) {
   return (
@@ -27,6 +28,7 @@ export function Header({ id, en = false }: { id: Case; en?: boolean }) {
           <Link className="lang" href={pathOf(id, !en)}>
             {en ? "ES" : "EN"}
           </Link>
+          <ThemeSwitch en={en} />
         </nav>
       </div>
     </header>
