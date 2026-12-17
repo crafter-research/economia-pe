@@ -1,0 +1,14 @@
+{
+  "toolchain": "4.36.0",
+  "sha256": "00604fd617060d21a94800b42349aca05cc8063c7ec22f335483c5400406a2ee",
+  "names": [
+    "mype_umbral",
+    "tabla_completa",
+    "zona_de_contraste",
+    "intervalos",
+    "topes_en_centimos",
+    "peso_de_una_uit"
+  ],
+  "amounts": 521,
+  "checks": 1042
+}

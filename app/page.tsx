@@ -1,0 +1,111 @@
+import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
+import Image from "next/image";
+import { parseScenario } from "../lib/model";
+import certificate from "../public/verificacion.json";
+import { Glyph } from "./glyph";
+import { Laboratory } from "./laboratory";
+
+function Hero() {
+  return (
+    <section className="hero" aria-labelledby="headline">
+      <div className="title">
+        <div className="eyebrow">
+          <span className="flag" />
+          Laboratorio de economía formal
+        </div>
+        <h1 id="headline">
+          La economía del Perú,
+          <br />
+          <em>regla por regla.</em>
+        </h1>
+        <p>
+          Cambia los números de un caso real y descubre qué reglas se pueden cumplir a la vez.
+          Revisa la prueba en Lean 4.
+        </p>
+      </div>
+      <div className="landscape" aria-hidden="true">
+        <Image unoptimized preload alt="" id="andes" src="/andes.webp" width={1440} height={696} />
+      </div>
+    </section>
+  );
+}
+
+const pdf =
+  "https://cdn.www.gob.pe/uploads/document/file/10918682/8796581-resolucion-n-9595-2026-tcp-s5.pdf";
+function Evidence() {
+  return (
+    <section className="source" id="fuentes" aria-label="Expediente y fuentes">
+      <article>
+        <div className="eyebrow caseLabel">
+          Expediente real <span>4 nov 2026</span>
+        </div>
+        <h3>¿Por qué se impuso una UIT?</h3>
+        <p>
+          El contrato era de <b>S/ 60,000</b>. La Quinta Sala del Tribunal de Contrataciones
+          Públicas aplicó el mínimo de una UIT e impuso <b>S/ 5,500</b>, el 9.17 % del contrato.
+          Siguió el criterio mayoritario del Acuerdo de Sala Plena 01-2026/TCP.
+        </p>
+        <p>
+          El simulador exige que los límites se cumplan a la vez. El tribunal dio prioridad al
+          mínimo. Son preguntas distintas.
+        </p>
+        <a className="flexlink" href={`${pdf}#page=26`} target="_blank" rel="noopener noreferrer">
+          Resolución 09595-2026-TCP-S5 · p. 26 <Glyph name="arrow" />
+        </a>
+      </article>
+      <article className="documents">
+        <div className="eyebrow">En la resolución</div>
+        {[
+          ["Ley 32069, art. 89", 21, "Mínimo y tope para MYPE"],
+          ["D. S. 009-2025-EF, art. 364.6", 22, "Tramo de 1 % a 4 % del caso"],
+          ["Acuerdo 01-2026/TCP", 23, "Criterio aplicado por la Sala"],
+        ].map(([name, page, note]) => (
+          <a key={name} href={`${pdf}#page=${page}`} target="_blank" rel="noopener noreferrer">
+            <span>
+              <b>{name}</b>
+              <small>{note}</small>
+            </span>
+            <span className="page">
+              p. {page} <Glyph name="arrow" />
+            </span>
+          </a>
+        ))}
+      </article>
+    </section>
+  );
+}
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [params, code] = await Promise.all([
+    searchParams,
+    readFile(`${process.cwd()}/public/Multas.lean`, "utf8"),
+  ]);
+  if (createHash("sha256").update(code).digest("hex") !== certificate.sha256)
+    throw new Error("Las pruebas cambiaron. Ejecuta bun run proof.");
+  const query = new URLSearchParams();
+  for (const key of ["c", "r"]) {
+    const value = params[key];
+    if (typeof value === "string") query.set(key, value);
+    else if (Array.isArray(value)) for (const v of value) query.append(key, v);
+  }
+  const initial = parseScenario(query);
+  return (
+    <>
+      <Laboratory initial={initial} code={code}>
+        <Hero />
+      </Laboratory>
+      <div className="wrap">
+        <Evidence />
+      </div>
+      <footer className="wrap row">
+        <span>economia-pe · Crafter Research · Perú, 2026</span>
+        <a href="#inicio">Volver arriba ↑</a>
+      </footer>
+    </>
+  );
+}
