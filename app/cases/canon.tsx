@@ -16,6 +16,7 @@ import {
   solesToSlider,
   totalCents,
 } from "../../lib/canon";
+import { queueScenario } from "./links";
 
 const POOLS = [
   {
@@ -81,15 +82,15 @@ export function Canon({ initial }: { initial: Record<string, string> }) {
     setPosition(solesToSlider(amount));
   }, [initial.canon]);
 
-  const replace = (amount: number) => {
-    window.history.replaceState(null, "", canonLink(window.location.href, amount));
-  };
+  useEffect(() => {
+    if (parseCanon(new URLSearchParams(location.search).get("canon")) === soles) return;
+    return queueScenario(new URL(canonLink(window.location.href, soles)));
+  }, [soles]);
 
   const apply = (amount: number) => {
     setSoles(amount);
     setDraft(String(amount));
     setPosition(solesToSlider(amount));
-    replace(amount);
   };
 
   const slide = (next: number) => {
@@ -97,7 +98,6 @@ export function Canon({ initial }: { initial: Record<string, string> }) {
     setPosition(next);
     setSoles(amount);
     setDraft(String(amount));
-    replace(amount);
   };
 
   const type = (value: string) => {
@@ -106,7 +106,6 @@ export function Canon({ initial }: { initial: Record<string, string> }) {
     if (amount === null) return;
     setSoles(amount);
     setPosition(solesToSlider(amount));
-    replace(amount);
   };
 
   const settle = () => {
@@ -147,6 +146,13 @@ export function Canon({ initial }: { initial: Record<string, string> }) {
               value={position}
               style={rangeStyle}
               aria-valuetext={`${formatCents(total)} de canon minero`}
+              onKeyDown={(event) => {
+                const key = event.key;
+                if (!["ArrowRight", "ArrowUp", "ArrowLeft", "ArrowDown"].includes(key)) return;
+                event.preventDefault();
+                const d = key === "ArrowRight" || key === "ArrowUp" ? 1 : -1;
+                apply(Math.max(MIN, Math.min(MAX, soles + d)));
+              }}
               onChange={(event) => slide(event.currentTarget.valueAsNumber)}
             />
             <div className="row ticks" aria-hidden="true">

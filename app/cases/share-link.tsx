@@ -1,11 +1,12 @@
 "use client";
 import { useState } from "react";
 import { Glyph } from "../glyph";
+import { scenarioLink } from "./links";
 export function ShareLink() {
   const [url, setUrl] = useState("");
   const [copied, setCopied] = useState(false);
   async function share() {
-    const next = new URL(window.location.href);
+    const next = scenarioLink();
     next.hash = "simulador";
     const link = next.href;
     try {

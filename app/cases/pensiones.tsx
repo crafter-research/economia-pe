@@ -18,6 +18,7 @@ import {
   soles,
 } from "../../lib/pensiones";
 import { Glyph } from "../glyph";
+import { queueScenario } from "./links";
 
 const red = "#bb3024";
 const green = "#186752";
@@ -193,7 +194,7 @@ export function Pensiones({ initial }: { initial: Record<string, string> }) {
   useEffect(() => {
     if (!touched.current) return;
     const target = new URL(permalink(scenario), window.location.href);
-    window.history.replaceState(window.history.state, "", target);
+    return queueScenario(target);
   }, [scenario]);
 
   const change = (patch: Partial<Scenario>) => {

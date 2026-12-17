@@ -39,3 +39,11 @@ theorem neto_siguiente (s : Nat) : 100 * s - renta s + 70 ≤ 100 * (s + 1) - re
   omega
 
 theorem neto_cinco_uit : 100 * 27500 - renta 27500 = 2530000 := by decide
+
+theorem neto_siguiente_maximo (s : Nat) :
+    100 * (s + 1) - renta (s + 1) ≤ 100 * s - renta s + 92 := by
+  have h : renta s + 8 ≤ renta (s + 1) := by
+    unfold renta
+    omega
+  have ht := impuesto_limite s
+  omega

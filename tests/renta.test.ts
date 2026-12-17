@@ -19,6 +19,7 @@ describe("Escala del artículo 53", () => {
     expect([renta(0), renta(27500), renta(110000)]).toEqual([0, 220000, 1375000]);
     expect([renta(192500), renta(247500), renta(330000)]).toEqual([2777500, 3877500, 6352500]);
     expect(renta(330000) / 100).toBe(63525);
+    expect(() => renta(MAX + 1)).toThrow(RangeError);
   });
 
   test("Cada sol adicional paga la tasa marginal y conserva al menos 70 céntimos", () => {

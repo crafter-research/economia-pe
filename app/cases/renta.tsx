@@ -15,6 +15,7 @@ import {
   UIT,
 } from "../../lib/renta";
 import { Glyph } from "../glyph";
+import { queueScenario } from "./links";
 
 const ink = "#1c201e";
 const red = "#bb3024";
@@ -228,11 +229,9 @@ export function Renta({ initial }: { initial: Record<string, string> }) {
   }, []);
   useEffect(() => {
     if (!interacted.current) return;
-    {
-      const url = new URL(window.location.href);
-      url.searchParams.set("base", String(base));
-      window.history.replaceState(null, "", url);
-    }
+    const url = new URL(window.location.href);
+    url.searchParams.set("base", String(base));
+    return queueScenario(url);
   }, [base]);
   const change = (next: number) => {
     interacted.current = true;

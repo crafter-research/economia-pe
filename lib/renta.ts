@@ -13,7 +13,7 @@ export const tramos: readonly Tramo[] = [
 ];
 
 export function renta(s: number): number {
-  if (!Number.isSafeInteger(s) || s < 0) throw new RangeError("Base imponible inválida");
+  if (!Number.isSafeInteger(s) || s < 0 || s > MAX) throw new RangeError("Base imponible inválida");
   let total = 0;
   let piso = 0;
   for (const tramo of tramos) {
