@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { metadataFor } from "../lib/metadata";
+import { homeMetadata } from "../lib/metadata";
 import { parseScenario } from "../lib/model";
 import certificate from "../public/verificacion.json";
 import { Cases } from "./case-nav";
@@ -9,7 +9,23 @@ import { Glyph } from "./glyph";
 import { Laboratory } from "./laboratory";
 import { Footer, Schema } from "./library";
 
-export const metadata = metadataFor("multas");
+type Query = Record<string, string | string[] | undefined>;
+type Props = { searchParams: Promise<Query> };
+
+function scenarioQuery(params: Query) {
+  const query = new URLSearchParams();
+  for (const key of ["c", "r"]) {
+    const value = params[key];
+    if (typeof value === "string") query.set(key, value);
+    else if (Array.isArray(value)) for (const v of value) query.append(key, v);
+  }
+  return query;
+}
+
+export async function generateMetadata({ searchParams }: Props) {
+  return homeMetadata(scenarioQuery(await searchParams));
+}
+
 function Hero() {
   return (
     <section className="hero" aria-labelledby="headline">
@@ -78,24 +94,14 @@ function Evidence() {
   );
 }
 
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function Page({ searchParams }: Props) {
   const [params, code] = await Promise.all([
     searchParams,
     readFile(`${process.cwd()}/public/Multas.lean`, "utf8"),
   ]);
   if (createHash("sha256").update(code).digest("hex") !== certificate.sha256)
     throw new Error("Las pruebas cambiaron. Ejecuta bun run proof.");
-  const query = new URLSearchParams();
-  for (const key of ["c", "r"]) {
-    const value = params[key];
-    if (typeof value === "string") query.set(key, value);
-    else if (Array.isArray(value)) for (const v of value) query.append(key, v);
-  }
-  const initial = parseScenario(query);
+  const initial = parseScenario(scenarioQuery(params));
   return (
     <>
       <Schema id="multas" />

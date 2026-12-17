@@ -6,6 +6,7 @@
     "build": "bun run verify && bun run build:web",
     "start": "next start --hostname 127.0.0.1",
     "proof": "bun run scripts/proof.ts && bun run scripts/cases.ts && biome format --write public/pruebas.json",
+    "og": "bun run scripts/og.ts",
     "test": "bun test tests",
     "lint": "biome check app lib tests scripts",
     "verify": "bun run proof && bun run test && bun run lint && tsc --noEmit",
@@ -22,6 +23,7 @@
     "@types/node": "26.6.12",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "sharp": "0.35.6",
     "typescript": "5.9.3"
   },
   "repository": "https://github.com/crafter-research/economia-pe.git",

@@ -12,7 +12,7 @@ La economía del Perú, regla por regla. Simuladores con fuentes oficiales y pru
 
 </div>
 
-[![Caso 01: ¿qué pasa si el mínimo supera el tope?](public/og/multas.png)](https://economia-pe.crafter.ing/?c=100000&r=4#simulador)
+[![La economía del Perú, regla por regla.](public/og/portada.png)](https://economia-pe.crafter.ing/)
 
 ## ¿Qué puedes comprobar?
 
@@ -39,6 +39,10 @@ bun run start
 Abre `http://127.0.0.1:3000`. `bun run dev` sirve para desarrollo. `bun run verify` ejecuta los teoremas, la auditoría de axiomas, los cotejos, las pruebas, Biome y TypeScript. En CI se comprueba además que los registros publicados estén al día. `bun run build:web` comprueba los archivos contra los registros y compila solo la web; no sustituye la verificación de Lean.
 
 El [cuaderno Python](notebooks/peru.ipynb) usa solo la biblioteca estándar. Se puede abrir en Jupyter, Colab o importar a Kaggle. Los [registros de verificación](public/pruebas.json) y los archivos `.lean` se distribuyen junto a la aplicación. Hay un [índice de texto](https://economia-pe.crafter.ing/llms.txt) y [notas completas](https://economia-pe.crafter.ing/llms-full.txt).
+
+## Imágenes para compartir
+
+`bun run og` regenera la portada y las ocho tarjetas de casos en `public/og/` a partir del grabado, el logo y los textos de `scripts/og.ts`. Son PNG de 1200 × 630. Para reproducir la tipografía original, usa Times New Roman, Helvetica Neue y Menlo. El servidor entrega los archivos ya generados.
 
 ## Investigación y correcciones
 
