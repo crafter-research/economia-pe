@@ -16,6 +16,8 @@ ${names.map((t) => `#print axioms ${t}`).join("\n")}
     let s := ${MIN} + i * ${STEP}
     let (a,b) := topes s
     IO.println s!"{s},{a},{b}"
+  for s in [68749, 68750, 68751] do
+    IO.println s!"OFFER [{s},{(topes s).1},{montosLey s}]"
 `;
 const run = Bun.spawnSync(["lean", "--stdin"], { stdin: Buffer.from(source + audit) });
 const report = run.stdout.toString();
@@ -46,7 +48,23 @@ for (const [i, line] of rows.entries()) {
   assert.equal(differs, s >= 68750 && s < 137500);
 }
 const sha256 = createHash("sha256").update(source).digest("hex");
-const certificate = { toolchain, sha256, names, amounts: count, checks: count * 2 };
+const offers = report
+  .split("\n")
+  .filter((line) => line.startsWith("OFFER "))
+  .map((line) => {
+    const [soles, cap, amounts]: [number, number, number[]] = JSON.parse(line.slice(6));
+    assert.equal(cap, 8 * soles);
+    assert.deepEqual(
+      amounts,
+      Array.from({ length: Math.max(0, cap - UIT + 1) }, (_, i) => UIT + i),
+    );
+    return { soles, cap, amounts };
+  });
+assert.deepEqual(
+  offers.map(({ soles }) => soles),
+  [68749, 68750, 68751],
+);
+const certificate = { toolchain, sha256, names, amounts: count, checks: count * 2, offers };
 await Bun.write("public/verificacion.json", `${JSON.stringify(certificate, null, 2)}\n`);
 console.log(
   `Lean ${toolchain}: ${names.length} teoremas, ${count * 2} topes cotejados. SHA-256 ${sha256}`,

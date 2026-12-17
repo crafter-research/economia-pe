@@ -8,9 +8,11 @@
         "zona_de_contraste",
         "intervalos",
         "topes_en_centimos",
-        "peso_de_una_uit"
+        "peso_de_una_uit",
+        "montos_compatibles",
+        "tres_ofertas"
       ],
-      "sha256": "00604fd617060d21a94800b42349aca05cc8063c7ec22f335483c5400406a2ee",
+      "sha256": "b274c0d864705a7494904ca046098a38d4f67f9b9a9979e009509ab3442b95df",
       "checks": 1042
     },
     "Renta": {

@@ -5,7 +5,7 @@
     "dev": "next dev --hostname 127.0.0.1",
     "build": "bun run verify && bun run build:web",
     "start": "next start --hostname 127.0.0.1",
-    "proof": "bun run scripts/proof.ts && bun run scripts/cases.ts && biome format --write public/pruebas.json",
+    "proof": "bun run scripts/proof.ts && bun run scripts/cases.ts && biome format --write public/pruebas.json public/verificacion.json",
     "og": "bun run scripts/og.ts",
     "test": "bun test tests",
     "lint": "biome check app lib tests scripts",

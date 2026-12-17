@@ -49,3 +49,22 @@ theorem topes_en_centimos (s m : Nat) (h : 45000 ≤ s ∧ s ≤ 175000) :
 theorem peso_de_una_uit (a b : Nat) (ha : 0 < a) (hab : a < b) :
     550000 * b > 550000 * a ∧ 0 < a * b := by
   exact ⟨by omega, Nat.mul_pos ha (by omega)⟩
+
+def montosLey (ofertaEnSoles : Nat) : List Nat :=
+  List.range' 550000 (8 * ofertaEnSoles + 1 - 550000)
+
+theorem montos_compatibles (s m : Nat) :
+    m ∈ montosLey s ↔ admiteLey (s * 100) m := by
+  rw [montosLey, List.mem_range']
+  unfold admiteLey
+  constructor
+  · rintro ⟨i, hi, hm⟩
+    omega
+  · intro h
+    exact ⟨m - 550000, by omega, by omega⟩
+
+theorem tres_ofertas :
+    (montosLey 68749).length = 0 ∧
+    (montosLey 68750).length = 1 ∧
+    (montosLey 68751).length = 9 := by
+  decide
