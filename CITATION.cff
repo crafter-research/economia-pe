@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: 'economia-pe: Four economic rules in Peru, formalized in Lean 4'
+message: 'Please cite the software and the primary sources associated with the model you use.'
+type: software
+authors:
+  - family-names: Quispe
+    given-names: Railly Hugo
+    alias: Railly Hugo
+    affiliation: 'Crafter Research, Crafter Station (Lima, Peru)'
+    website: 'https://www.railly.dev'
+repository-code: 'https://github.com/crafter-research/economia-pe'
+url: 'https://economia-pe.crafter.ing'
+abstract: >-
+  A reproducible study of the arithmetic of public procurement fines, income tax brackets,
+  pension deductions and mining canon distribution in Peru. Includes Lean proofs,
+  interactive TypeScript models and an independent Python notebook.
+keywords:
+  - lean4
+  - peru
+  - formal-verification
+  - economics
+  - public-finance
+  - civic-tech
+license: MIT

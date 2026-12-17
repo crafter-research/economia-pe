@@ -1,0 +1,46 @@
+name: verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verify-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.14
+      - name: Install Lean via elan
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+      - run: bun install --frozen-lockfile --registry https://registry.npmjs.org/
+      - run: bun run build
+      - name: Check committed model receipts
+        run: git diff --exit-code -- public/pruebas.json public/verificacion.json
+      - name: Execute the notebook offline
+        run: |
+          python3 - <<'PY'
+          import json
+          with open('notebooks/peru.ipynb', encoding='utf-8') as f:
+              notebook = json.load(f)
+          context = {}
+          for cell in notebook['cells']:
+              if cell['cell_type'] == 'code':
+                  exec(''.join(cell['source']), context)
+          PY

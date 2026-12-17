@@ -1,0 +1,6 @@
+economia-pe
+Copyright (c) 2026 Crafter Research
+
+Los teoremas mype_umbral y tabla_completa proceden del laboratorio de efectos de leyes-pe (Crafter Research). Los modelos, gráficos e implementación propios se distribuyen bajo la licencia MIT. Los textos legales y documentos enlazados tienen su propia procedencia. El proyecto es independiente y no representa a las entidades públicas citadas.
+
+Referencia metodológica: FormalEcon: A Multi-Agent System for Formal Verification and Problem Solving in Economic Theory, https://arxiv.org/abs/2612.23709. No se atribuyen a esa biblioteca los teoremas de este repositorio.
