@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import Image from "next/image";
 import { metadataFor } from "../lib/metadata";
 import { parseScenario } from "../lib/model";
 import certificate from "../public/verificacion.json";
+import { Cases } from "./case-nav";
+import { Engraving } from "./engraving";
 import { Glyph } from "./glyph";
 import { Laboratory } from "./laboratory";
-import { Cases, Footer, Schema } from "./library";
+import { Footer, Schema } from "./library";
 
 export const metadata = metadataFor("multas");
 function Hero() {
@@ -27,9 +28,7 @@ function Hero() {
           revisa las pruebas en Lean 4.
         </p>
       </div>
-      <div className="landscape" aria-hidden="true">
-        <Image unoptimized preload alt="" id="andes" src="/andes.webp" width={1440} height={696} />
-      </div>
+      <Engraving id={"multas"} />
     </section>
   );
 }

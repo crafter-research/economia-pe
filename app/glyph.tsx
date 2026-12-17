@@ -1,4 +1,8 @@
 const paths = {
+  pencil: "M14 5l5 5m-3-7 5 5L8 21H3v-5Z",
+  plus: "M5 12h14M12 5v14",
+  minus: "M5 12h14",
+  target: "M12 2v5m0 10v5M2 12h5m10 0h5M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0ZM12 12h.01",
   arrow: "M6 18 18 6M6 6h12v12",
   check: "m5 12 5 5 9-10",
   close: "m6 6 12 12M6 18 18 6",

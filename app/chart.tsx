@@ -1,4 +1,4 @@
-import { type PointerEvent, useEffect, useRef, useState } from "react";
+import { type PointerEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   bands,
   cents,
@@ -14,10 +14,11 @@ import {
   STEP,
   UIT,
 } from "../lib/model";
+import { useScrub } from "./use-scrub";
 
-const red = "#bb3024",
-  paper = "#faf9f5",
-  ink = "#1c201e";
+const red = "var(--red)",
+  paper = "var(--paper)",
+  ink = "var(--ink)";
 const gridLines = [0, 2, 4, 6, 8, 10, 12];
 const ticks = [50000, 75000, 100000, 125000, 150000, 175000];
 const curvePath = (end: number) =>
@@ -53,6 +54,32 @@ export function Chart({ scenario: { contract, view }, onChange }: Props) {
   const { differs } = compare(contract);
   const dot = x(contract),
     cy = y(ratio(contract));
+  const point = useRef<SVGGElement>(null);
+  const previous = useRef(contract);
+  useLayoutEffect(() => {
+    const from = previous.current;
+    previous.current = contract;
+    const marker = point.current;
+    if (
+      !marker ||
+      Math.abs(contract - from) <= STEP ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      ref.current?.hasAttribute("data-scrubbing") ||
+      document.querySelector("#contract:active")
+    )
+      return;
+    const positions = Array.from({ length: 24 }, (_, i) => {
+      const t = from + ((contract - from) * i) / 23;
+      const px = left + (width * (t - MIN)) / (MAX - MIN);
+      const py = bottom - (height * ratio(t)) / 13;
+      return { transform: `translate(${px}px, ${py}px)` };
+    });
+    const travel = marker.animate(positions, {
+      duration: 330,
+      easing: "cubic-bezier(.20,.76,.22,1)",
+    });
+    return () => travel.cancel();
+  }, [contract, width, height, bottom, left]);
   const toLeft = dot > right - 80;
   const below = bands.some((r) => cy > y(r) && cy - y(r) < 26);
   function pick(event: PointerEvent<HTMLDivElement>) {
@@ -60,26 +87,14 @@ export function Chart({ scenario: { contract, view }, onChange }: Props) {
     const next = MIN + Math.round((Math.min(1, Math.max(0, pos)) * (MAX - MIN)) / STEP) * STEP;
     if (next !== contract) onChange(next);
   }
+  const scrub = useScrub(pick);
   return (
     <figure className="chart">
       <figcaption className="legend">
         <span className="key">1 UIT como % del contrato</span>
         <span className="key limit">{`Tope del ${view} %`}</span>
       </figcaption>
-      <div
-        id="plot"
-        ref={ref}
-        role="presentation"
-        onPointerDown={(e) => {
-          if (e.button === 0 && e.isPrimary) {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            pick(e);
-          }
-        }}
-        onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) pick(e);
-        }}
-      >
+      <div id="plot" ref={ref} role="presentation" {...scrub}>
         <svg
           id="chart"
           viewBox={`0 0 ${w} ${h}`}
@@ -88,6 +103,9 @@ export function Chart({ scenario: { contract, view }, onChange }: Props) {
         >
           <title>Una UIT como porcentaje del contrato</title>
           <defs>
+            <clipPath id="marker-bounds">
+              <rect width={w + 32} x="-16" y="-12" height={bottom + 12} />
+            </clipPath>
             <pattern
               id="hatch"
               width="5"
@@ -97,19 +115,21 @@ export function Chart({ scenario: { contract, view }, onChange }: Props) {
             >
               <path d="M0 0V5" stroke={red} strokeWidth="1.3" opacity=".55" />
             </pattern>
-            <clipPath id="deficit">
-              <path
-                transform={`translate(${left} ${top}) scale(${width} ${height})`}
-                d={fills[view === "8" ? 0 : 1]}
-              />
-            </clipPath>
+            {bands.map((rate, i) => (
+              <clipPath id={`deficit-${rate}`} key={rate}>
+                <path
+                  transform={`translate(${left} ${top}) scale(${width} ${height})`}
+                  d={fills[i]}
+                />
+              </clipPath>
+            ))}
           </defs>
-          <g fill="#5c635e" fontFamily="var(--mono)" fontSize={small ? 10 : 11}>
+          <g fill="var(--muted)" fontFamily="var(--mono)" fontSize={small ? 10 : 11}>
             {gridLines.map((n) => (
               <g key={n}>
                 <path
                   d={`M${left} ${y(n)} H${right}`}
-                  stroke={n ? "#d9dad1" : "#adb3aa"}
+                  stroke={n ? "var(--grid)" : "var(--axis)"}
                   strokeDasharray={n ? "2 3" : undefined}
                 />
                 {n % 4 === 0 ? (
@@ -123,7 +143,11 @@ export function Chart({ scenario: { contract, view }, onChange }: Props) {
               .filter((_, i) => !small || i % 2 === 0)
               .map((n) => (
                 <g key={n}>
-                  <path d={`M${x(n)} ${y(12)} V${bottom}`} stroke="#dedfd7" strokeDasharray="2 3" />
+                  <path
+                    d={`M${x(n)} ${y(12)} V${bottom}`}
+                    stroke="var(--grid)"
+                    strokeDasharray="2 3"
+                  />
                   <text x={x(n)} y={bottom + 19} textAnchor={n === MAX ? "end" : "middle"}>
                     {small ? `${n / 1000} mil` : n.toLocaleString("en-US")}
                   </text>
@@ -139,28 +163,33 @@ export function Chart({ scenario: { contract, view }, onChange }: Props) {
               vectorEffect="non-scaling-stroke"
             />
           </g>
-          <rect
-            x={left}
-            y={top}
-            width={width}
-            height={height}
-            fill="url(#hatch)"
-            clipPath="url(#deficit)"
-          />
+          {bands.map((rate) => (
+            <rect
+              className="hatched"
+              key={rate}
+              x={left}
+              y={top}
+              width={width}
+              height={height}
+              fill="url(#hatch)"
+              opacity={String(rate) === view ? 1 : 0}
+              clipPath={`url(#deficit-${rate})`}
+            />
+          ))}
           <g className="strip" opacity={differs ? 1 : 0}>
             <rect
               x={x(cross(8))}
               width={x(cross(4)) - x(cross(8))}
               y={top}
               height={height}
-              fill="#ba732012"
+              fill="var(--strip)"
             />
             <rect
               x={x(cross(8))}
               width={x(cross(4)) - x(cross(8))}
               y={y(8)}
               height={y(4) - y(8)}
-              fill="#bb302411"
+              fill="color-mix(in srgb, var(--red) 7%, transparent)"
             />
           </g>
           {bands.map((r) => {
@@ -179,7 +208,7 @@ export function Chart({ scenario: { contract, view }, onChange }: Props) {
                 {differs ? (
                   <path
                     d={`M${x(cross(r))} ${y(r)}V${bottom}`}
-                    stroke="#986942"
+                    stroke="var(--crossing)"
                     strokeDasharray="3 4"
                   />
                 ) : null}
@@ -211,21 +240,49 @@ export function Chart({ scenario: { contract, view }, onChange }: Props) {
               </text>
             </g>
           ) : null}
-          <path d={`M${dot} ${cy}V${bottom}`} stroke={red} strokeDasharray="3 4" opacity=".65" />
-          <circle cx={dot} cy={cy} r="11" fill="#bd2f2522" />
-          <circle cx={dot} cy={cy} r="6" fill={red} stroke={paper} strokeWidth="2" />
-          <text
-            x={dot + (toLeft ? -12 : 12)}
-            y={cy + (below ? 23 : -13)}
-            textAnchor={toLeft ? "end" : "start"}
-            className="pointText"
-            fontSize={small ? 15 : 17}
-            fontWeight="600"
-            letterSpacing="-.5"
-            fill={red}
+
+          <g
+            className="plot-tag"
+            transform={`translate(${Math.max(left + 41, Math.min(dot, right - 41))} ${bottom - 13})`}
           >
-            {percentage(contract)}
-          </text>
+            <rect x="-41" y="-10" width="82" height="20" rx="4" fill={ink} />
+            <text y="3.5" textAnchor="middle" fontSize="10.5" fontFamily="var(--mono)" fill={paper}>
+              {money(contract)}
+            </text>
+          </g>
+          <g clipPath="url(#marker-bounds)">
+            <g
+              ref={point}
+              className="chartPoint"
+              style={{ transform: `translate(${dot}px,${cy}px)` }}
+            >
+              <path
+                className="pin-line"
+                d={`M0 0V${height}`}
+                stroke={red}
+                strokeDasharray="3 4"
+                opacity=".65"
+              />
+              <circle
+                r="11"
+                className="pin-halo"
+                fill="color-mix(in srgb, var(--red) 14%, transparent)"
+              />
+              <circle r="6" className="pin" />
+              <text
+                x={toLeft ? -12 : 12}
+                y={below ? 23 : -13}
+                textAnchor={toLeft ? "end" : "start"}
+                className="pointText"
+                fontSize={small ? 15 : 17}
+                fontWeight="600"
+                letterSpacing="-.5"
+                fill={red}
+              >
+                {percentage(contract)}
+              </text>
+            </g>
+          </g>
         </svg>
       </div>
       <div className="row chartfoot">

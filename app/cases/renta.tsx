@@ -15,11 +15,12 @@ import {
   UIT,
 } from "../../lib/renta";
 import { Glyph } from "../glyph";
+import { useScrub } from "../use-scrub";
 import { queueScenario } from "./links";
 
-const ink = "#1c201e";
-const red = "#bb3024";
-const paper = "#faf9f5";
+const ink = "var(--ink)";
+const red = "var(--red)";
+const paper = "var(--paper)";
 const kept = (tasa: number) => 100 - tasa;
 const cortes = [0, 27500, 110000, 192500, 247500, MAX];
 
@@ -37,7 +38,7 @@ function StepChart({ base, onChange }: { base: number; onChange: (n: number) => 
   }, []);
   const small = w < 440;
   const left = small ? 24 : 32;
-  const right = w - (small ? 3 : 9);
+  const right = w - (small ? 5 : 9);
   const top = 30;
   const bottom = h - 27;
   const plotWidth = right - left;
@@ -54,26 +55,14 @@ function StepChart({ base, onChange }: { base: number; onChange: (n: number) => 
     const next = Math.round(Math.min(1, Math.max(0, pos)) * MAX);
     if (next !== base) onChange(next);
   }
+  const scrub = useScrub(pick);
   return (
     <figure className="chart">
       <figcaption className="legend">
         <span className="key">Por sol extra, en céntimos</span>
         <span className="key limit">Tasa marginal</span>
       </figcaption>
-      <div
-        id="plot"
-        ref={ref}
-        role="presentation"
-        onPointerDown={(e) => {
-          if (e.button === 0 && e.isPrimary) {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            pick(e);
-          }
-        }}
-        onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) pick(e);
-        }}
-      >
+      <div id="plot" ref={ref} role="presentation" {...scrub}>
         <svg
           id="chart"
           viewBox={`0 0 ${w} ${h}`}
@@ -92,12 +81,12 @@ function StepChart({ base, onChange }: { base: number; onChange: (n: number) => 
               <path d="M0 0V5" stroke={ink} strokeWidth="1.2" opacity=".38" />
             </pattern>
           </defs>
-          <g fill="#5c635e" fontFamily="var(--mono)" fontSize={small ? 10 : 11}>
+          <g fill="var(--muted)" fontFamily="var(--mono)" fontSize={small ? 10 : 11}>
             {[0, 70, 100].map((n) => (
               <g key={n}>
                 <path
                   d={`M${left} ${y(n)} H${right}`}
-                  stroke={n === 70 ? ink : n ? "#d9dad1" : "#b6bbb2"}
+                  stroke={n === 70 ? ink : n ? "var(--grid)" : "var(--axis)"}
                   strokeDasharray={n === 70 ? "4 4" : n ? "2 3" : undefined}
                 />
                 <text x={left - 5} y={y(n) + 4} textAnchor="end">
@@ -112,13 +101,13 @@ function StepChart({ base, onChange }: { base: number; onChange: (n: number) => 
             const alto = kept(tramo.tasa);
             const active = base >= tramo.desde && (base < tramo.hasta || i === tramos.length - 1);
             return (
-              <g key={tramo.etiqueta} opacity={active ? 1 : 0.62}>
+              <g key={tramo.etiqueta} className="tax-band" opacity={active ? 1 : 0.86}>
                 <rect
                   x={from + 0.6}
                   y={top}
                   width={Math.max(0, width - 1.2)}
                   height={plotHeight}
-                  fill={i % 2 ? "#f3f1ea" : "#f7f5ef"}
+                  fill={i % 2 ? "var(--surface)" : "var(--panel)"}
                 />
                 <rect
                   x={from + 0.6}
@@ -132,6 +121,8 @@ function StepChart({ base, onChange }: { base: number; onChange: (n: number) => 
                   y={y(alto)}
                   width={Math.max(0, width - 1.2)}
                   height={Math.max(0, bottom - y(alto))}
+                  className="tax-fill"
+                  style={{ animationDelay: `${i * 40}ms` }}
                   fill={red}
                   opacity={active ? 0.16 : 0.08}
                 />
@@ -166,7 +157,7 @@ function StepChart({ base, onChange }: { base: number; onChange: (n: number) => 
               </g>
             );
           })}
-          <g fill="#5c635e" fontFamily="var(--mono)" fontSize={small ? 9.5 : 10.5}>
+          <g fill="var(--muted)" fontFamily="var(--mono)" fontSize={small ? 9.5 : 10.5}>
             {cortes.map((corte, i) => (
               <text
                 key={corte}
@@ -185,7 +176,12 @@ function StepChart({ base, onChange }: { base: number; onChange: (n: number) => 
             strokeDasharray="3 4"
             opacity=".65"
           />
-          <circle cx={x(base)} cy={dot} r={9} fill="#bb302422" />
+          <circle
+            cx={x(base)}
+            cy={dot}
+            r={9}
+            fill="color-mix(in srgb, var(--red) 14%, transparent)"
+          />
           <circle cx={x(base)} cy={dot} r={5} fill={red} stroke={paper} strokeWidth={2} />
           <text
             x={x(base) + shift}
@@ -249,14 +245,42 @@ export function Renta({ initial }: { initial: Record<string, string> }) {
           <div className="eyebrow caseLabel">
             Caso 02 <span>Renta de trabajo · 2026</span>
           </div>
-          <h2 id="renta-question">¿Ganar un sol más puede dejarte con menos?</h2>
+          <h2 id="renta-question">
+            ¿Cuánto te queda <em>del siguiente sol?</em>
+          </h2>
           <div className="row">
             <label htmlFor="base" className="field">
               Base imponible anual
             </label>
-            <output id="renta-amount" htmlFor="base">
-              {money(base)}
-            </output>
+            <label className="baseEditor" htmlFor="base-exacta">
+              <span aria-hidden="true">S/</span>
+              <input
+                id="base-exacta"
+                name="base-exacta"
+                inputMode="numeric"
+                type="text"
+                autoComplete="off"
+                aria-label="Base imponible anual en soles"
+                value={draft ?? base.toLocaleString("en-US")}
+                onChange={(e) => {
+                  const value = e.currentTarget.value.replaceAll(",", "");
+                  if (!/^\d{0,6}$/.test(value)) return;
+                  if (value !== "" && Number(value) <= MAX) change(Number(value));
+                  setDraft(value);
+                }}
+                onFocus={(e) => {
+                  setDraft(String(base));
+                  e.currentTarget.select();
+                }}
+                onBlur={() => setDraft(null)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === "Escape") e.currentTarget.blur();
+                }}
+                aria-invalid={draft !== null && Number(draft) > MAX}
+                aria-describedby="base-note"
+              />
+              <Glyph name="pencil" />
+            </label>
           </div>
           <input
             type="range"
@@ -265,6 +289,7 @@ export function Renta({ initial }: { initial: Record<string, string> }) {
             max={MAX}
             step={1}
             id="base"
+            name="base"
             value={base}
             style={
               {
@@ -280,40 +305,11 @@ export function Renta({ initial }: { initial: Record<string, string> }) {
             <span>S/ 0</span>
             <span>{money(MAX)}</span>
           </div>
-          <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.45, margin: "10px 0 0" }}>
-            Renta neta de trabajo después de deducciones, no el sueldo bruto. Solo este impuesto: no
-            incluye aportes ni otros descuentos.
+          <p id="base-note" className="baseNote" role="status">
+            {draft !== null && Number(draft) > MAX
+              ? `Ingresa hasta ${money(MAX)}. El cálculo sigue en ${money(base)}.`
+              : "Usa la base después de deducciones, no tu sueldo bruto. Solo se descuenta este impuesto."}
           </p>
-          <div className="row" style={{ marginTop: 18 }}>
-            <label htmlFor="base-exacta" className="field">
-              Monto exacto
-            </label>
-            <input
-              id="base-exacta"
-              type="number"
-              inputMode="numeric"
-              min={0}
-              max={MAX}
-              step={1}
-              value={draft ?? base}
-              onBlur={() => setDraft(null)}
-              aria-label="Base imponible anual en soles"
-              style={{
-                width: 132,
-                padding: "9px 11px",
-                border: "1px solid #d5d5cd",
-                borderRadius: 7,
-                background: "transparent",
-                textAlign: "right",
-                fontVariantNumeric: "tabular-nums",
-              }}
-              onChange={(e) => {
-                const value = e.currentTarget.valueAsNumber;
-                if (e.currentTarget.value === "") setDraft("");
-                else if (Number.isSafeInteger(value)) change(value);
-              }}
-            />
-          </div>
           <div className="row actions">
             <button type="button" onClick={() => change(DEFAULT)}>
               Caso base
@@ -326,7 +322,7 @@ export function Renta({ initial }: { initial: Record<string, string> }) {
             </button>
           </div>
           <fieldset>
-            <legend className="field">Cruces de la escala</legend>
+            <legend className="field">Límite y tasa del siguiente sol</legend>
             <div className="choices">
               {[27500, 110000, 192500, 247500].map((n) => (
                 <label key={n}>
@@ -337,7 +333,9 @@ export function Renta({ initial }: { initial: Record<string, string> }) {
                     checked={base === n}
                     onChange={() => change(n)}
                   />
-                  <span>{n / UIT} UIT</span>
+                  <span>
+                    {n / UIT} UIT <b>{marginal(n)} %</b>
+                  </span>
                 </label>
               ))}
             </div>
@@ -346,7 +344,7 @@ export function Renta({ initial }: { initial: Record<string, string> }) {
         <StepChart base={base} onChange={change} />
       </div>
       <div className="verdict ok">
-        <div className="sign">
+        <div className="sign" key={rate}>
           <Glyph name="check" />
         </div>
         <div role="status" aria-live="polite" aria-atomic="true">

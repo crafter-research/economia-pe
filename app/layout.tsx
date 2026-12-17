@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import "./finish.css";
 import "./collection.css";
+import "./motion.css";
+import "./theme.css";
 
 export const metadata: Metadata = {
   applicationName: "economia-pe",
@@ -12,7 +14,7 @@ export const viewport: Viewport = { themeColor: "#faf9f5", colorScheme: "light" 
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es-PE">
+    <html lang="es-PE" data-scroll-behavior="smooth">
       <body id="inicio">{children}</body>
     </html>
   );

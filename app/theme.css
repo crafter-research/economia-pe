@@ -1,0 +1,30 @@
+:root {
+  color-scheme: light;
+  --paper: #faf9f5;
+  --ink: #1c201e;
+  --muted: #585e5b;
+  --hair: #d5d5cd;
+  --red: #bb3024;
+  --green: #186752;
+  --panel: #f6f5f0;
+  --surface: #eeede7;
+  --raised: #fff;
+  --border: #c7c8bf;
+  --hover: #eeeae0;
+  --accent-fill: #f6e9e2;
+  --accent-hover: #f3dcd1;
+  --positive-fill: #f2f6ef;
+  --positive-line: #cedad2;
+  --grid: #d9dad1;
+  --axis: #adb3aa;
+  --strip: #ba732012;
+  --crossing: #986942;
+  --canon-district: #6f1a12;
+  --canon-district-label: var(--canon-district);
+  --canon-local: #b0663f;
+  --canon-label: #8c4527;
+  --canon-region: #22302b;
+  --engraving: #c83526;
+  --etch-grid: #26291f15;
+  --sun: linear-gradient(180deg, #cf3929, #bb3024);
+}

@@ -1,9 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { type Case, cases, corpus, pathOf, repo } from "../../../lib/catalog";
 import { metadataFor } from "../../../lib/metadata";
-import { Cases, Footer, Header, Schema, Sources } from "../../library";
+import { Cases } from "../../case-nav";
+import { Engraving } from "../../engraving";
+import { Footer, Header, Schema, Sources } from "../../library";
 
 type Params = { params: Promise<{ slug?: string[] }> };
 const resolve = (slug?: string[]): Case => {
@@ -36,20 +37,10 @@ export default async function Page({ params }: Params) {
             <h1>{c.en}</h1>
             <p>{c.answer}</p>
           </div>
-          <div className="landscape" aria-hidden="true">
-            <Image
-              unoptimized
-              preload
-              alt=""
-              id="andes"
-              src="/andes.webp"
-              width={1440}
-              height={696}
-            />
-          </div>
+          <Engraving id={id} />
         </section>
         <Cases id={id} en />
-        <section className="source">
+        <section className="source" id="simulador">
           <article>
             <h2>How the calculation works</h2>
             <p>{c.method}</p>

@@ -1,0 +1,1055 @@
+:root {
+  --settle: cubic-bezier(0.2, 0.78, 0.22, 1);
+  --press: cubic-bezier(0.22, 0.8, 0.3, 1.25);
+
+  scroll-padding-top: 72px;
+  scrollbar-gutter: stable;
+}
+.skip {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  transform: translateY(-160%);
+  background: var(--ink);
+  padding: 10px 18px;
+  z-index: 20;
+  border-radius: 6px;
+  color: var(--paper);
+}
+.skip:focus {
+  transform: translateY(0);
+  color: var(--paper);
+}
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
+}
+:where(button, a, summary, label, input) {
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--red) 13%, transparent);
+}
+:where(button:not(:disabled), .method, .lang):active {
+  transform: scale(0.975);
+}
+header .row {
+  gap: 6px;
+}
+header nav {
+  gap: clamp(18px, 2.3vw, 33px);
+}
+header nav :where(a, button):not(.method, .lang) {
+  position: relative;
+}
+header nav :where(a, button):not(.method, .lang)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 5px;
+  height: 1px;
+  background: var(--red);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+header nav :where(a, button):not(.method, .lang):hover::after {
+  transform: scaleX(1);
+}
+header .lang {
+  min-width: 36px;
+  min-height: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0 7px;
+}
+header .lang:hover,
+.sharebtn:hover,
+.method:hover {
+  background: var(--accent-fill);
+  color: var(--red);
+  border-color: var(--red);
+}
+.print {
+  position: relative;
+  aspect-ratio: 720 / 348;
+  width: min(100%, 206.89cqh);
+  overflow: hidden;
+  isolation: isolate;
+}
+.print::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(90deg, var(--etch-grid) 1px, transparent 1px),
+    linear-gradient(0deg, var(--etch-grid) 1px, transparent 1px);
+  background-size: 8.333% 17.24%;
+  background-position: 6.8% 9.5%;
+}
+.print .sun {
+  position: absolute;
+  left: 56.25%;
+  top: 11.78%;
+  width: 24.45%;
+  aspect-ratio: 1;
+  background: var(--sun);
+  border-radius: 50%;
+  overflow: hidden;
+}
+.sun::after {
+  position: absolute;
+  inset: 17% 0 0;
+  content: "";
+  background: repeating-linear-gradient(transparent 0 2px, var(--paper) 2px 3px);
+  mask-image: linear-gradient(transparent, #000);
+}
+.print #andes,
+.tracing {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tracing {
+  pointer-events: all;
+}
+.print .reveal {
+  transform-origin: left center;
+  transform-box: fill-box;
+}
+.caseNav svg circle {
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.caseNav {
+  isolation: isolate;
+}
+.caseNav:after {
+  content: "";
+  height: 1px;
+  background: var(--hair);
+  position: absolute;
+  bottom: -1px;
+  inset-inline: 0;
+  z-index: -1;
+}
+.caseNav a:hover svg circle {
+  transform: scale(1.35);
+}
+.caseNav a:hover svg {
+  transform: translateY(-2px);
+}
+.caseNav a:active svg {
+  transform: scale(0.9);
+}
+.lab {
+  scroll-margin-top: 6px;
+}
+.lab h2 em {
+  font-weight: 400;
+  color: var(--red);
+  white-space: nowrap;
+}
+.lab :is(input[type="number"], input[type="text"]) {
+  cursor: text;
+  min-height: 38px;
+}
+#plot,
+.payplot {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+:is(#plot, .payplot) > svg {
+  pointer-events: none;
+}
+:is(#plot, .payplot)[data-scrubbing] {
+  cursor: grabbing;
+}
+:where(input[type="range"]) {
+  touch-action: pan-y;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-variant-numeric: tabular-nums;
+}
+.stepper :where(button) {
+  width: 31px;
+  height: 31px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--hair);
+  border-radius: 50%;
+  position: relative;
+}
+.stepper button::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+}
+.stepper button:where(:not(:disabled)):hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.stepper .icon {
+  width: 15px;
+  height: 15px;
+}
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.stepper #amount {
+  min-width: 5.1em;
+  text-align: center;
+  font-weight: 550;
+  letter-spacing: -0.7px;
+}
+.lab .rate {
+  font-size: 15px;
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+}
+:is(#contract, .range)::-webkit-slider-thumb {
+  cursor: grab;
+}
+:is(#contract, .range):is(:hover, :focus-visible)::-webkit-slider-thumb {
+  box-shadow:
+    0 0 0 1px var(--red),
+    0 0 0 6px color-mix(in srgb, var(--red) 10%, transparent);
+}
+:is(#contract, .range):active::-webkit-slider-thumb {
+  transform: scale(1.18);
+  cursor: grabbing;
+}
+.switch {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 4px;
+}
+.switch::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  background: var(--raised);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 0 1px #1f241915,
+    0 1px 4px #29252012,
+    0 2px 8px #26231906;
+  z-index: -1;
+}
+.switch[data-rate="4"]::before {
+  transform: translateX(100%);
+}
+.switch input:checked + span {
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+.fines .actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 35px;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--axis);
+  text-underline-offset: 5px;
+  text-decoration-style: dotted;
+}
+.fines .actions button:hover {
+  text-decoration-color: currentColor;
+}
+.fines .actions .preset {
+  font-weight: 550;
+  display: inline-flex;
+  text-decoration: none;
+  color: var(--red);
+  background: var(--accent-fill);
+  border-radius: 6px;
+  padding-inline: 13px;
+}
+.fines .actions .preset:hover {
+  background: var(--accent-hover);
+}
+.verdict {
+  position: relative;
+  border: 1px solid var(--hair);
+  border-radius: 9px;
+  background: var(--panel);
+  isolation: isolate;
+}
+.verdict::before {
+  content: "";
+  position: absolute;
+  inset: -1px auto -1px -1px;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 12px 0 0 12px;
+}
+.verdict.ok {
+  background: var(--positive-fill);
+  border-color: var(--positive-line);
+}
+.verdict strong {
+  font-size: clamp(22px, 1.85vw, 27px);
+  text-wrap: pretty;
+}
+.verdict p {
+  line-height: 1.5;
+}
+#chart .chartPoint {
+  transform-origin: 0 0;
+}
+#chart .pin {
+  fill: var(--red);
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+#chart .pin-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+#plot:hover .pin-halo {
+  transform: scale(1.24);
+}
+#plot[data-scrubbing] .pin-halo {
+  transform: scale(1.5);
+}
+.chart .key.limit {
+  font-variant-numeric: tabular-nums;
+}
+.chart .key.limit::before {
+  border-top-width: 1.5px;
+}
+.baseEditor {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  cursor: text;
+  border: 1px solid var(--hair);
+  background: var(--raised);
+  border-radius: 7px;
+  padding: 5px 10px;
+  min-height: 41px;
+  color: var(--muted);
+  font-size: 16px;
+}
+.baseEditor .icon {
+  width: 14px;
+  height: 14px;
+}
+.baseEditor input {
+  background: none;
+  cursor: text;
+  width: 4.35em;
+  font-size: 20px;
+  font-weight: 550;
+  letter-spacing: -0.6px;
+  font-variant-numeric: tabular-nums;
+  border: 0;
+  padding: 0;
+  text-align: right;
+  min-width: 0;
+  margin: 0 5px 0 0;
+}
+.baseEditor:focus-within {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 12%, transparent);
+}
+.baseEditor:focus-within input:focus-visible {
+  outline-color: transparent;
+}
+.baseNote {
+  margin-top: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.controls:has([aria-invalid="true"]) .baseNote {
+  color: var(--red);
+}
+.payplot {
+  cursor: crosshair;
+}
+.key::before {
+  border-color: var(--series, var(--red));
+}
+.studyDetails .row {
+  gap: 16px;
+}
+.studyDetails .row > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+summary:hover {
+  color: var(--red);
+}
+summary::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 6px;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  margin: 0 4px 0 1px;
+}
+details[open] > summary::before {
+  transform: rotate(135deg);
+}
+.guide h3 {
+  text-wrap: pretty;
+}
+.copyScenario {
+  max-width: 100%;
+}
+.copyScenario :where(button) {
+  min-width: 165px;
+  justify-content: center;
+}
+.copyScenario button[data-copied="true"] {
+  color: var(--green);
+  background: var(--positive-fill);
+  border-color: var(--positive-line);
+}
+:where(.documents a, .flip, .source .flexlink):hover .icon,
+.documents a:hover .page {
+  transform: translate(2px, -2px);
+}
+:where(.flip):hover .icon {
+  transform: translateX(3px);
+}
+:where(.verdict .sharebtn, .share-actions button):hover .icon {
+  transform: translateY(-2px);
+}
+:where(.proofbtn):hover .icon {
+  transform: scale(1.08);
+}
+.close:hover {
+  background: var(--accent-fill);
+  transform: rotate(8deg);
+}
+#simulador .canon-cell.dim {
+  transform: scale(0.88);
+}
+#simulador .canon-pool-name b {
+  font-variant-numeric: tabular-nums;
+}
+.landscape {
+  container-type: size;
+}
+.brand {
+  white-space: nowrap;
+}
+.lab h2 {
+  text-wrap: pretty;
+}
+.fines h2 em {
+  display: block;
+}
+.case-anchor {
+  height: 1px;
+  margin-bottom: -1px;
+  pointer-events: none;
+}
+.lab .verdict {
+  margin-top: 20px;
+}
+.fines .verdict strong span {
+  white-space: nowrap;
+}
+
+.study .lab h2 em {
+  white-space: normal;
+}
+
+.plot-tag {
+  opacity: 0;
+  pointer-events: none;
+}
+#plot[data-scrubbing] .plot-tag,
+.fines:has(#contract:focus-visible, #contract:active) .plot-tag {
+  opacity: 1;
+}
+@media (hover: hover) {
+  #plot:hover .plot-tag {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 1020px) {
+  .fines .actions {
+    gap: 6px;
+  }
+  .fines .actions .preset {
+    padding-inline: 9px;
+  }
+  .stepper {
+    gap: 6px;
+  }
+  .stepper #amount {
+    font-size: 21px;
+  }
+  .lab .caseLabel {
+    font-size: 10px;
+  }
+}
+@media (max-width: 820px) {
+  .stepper :where(button) {
+    width: 34px;
+    height: 34px;
+  }
+  .stepper #amount {
+    font-size: 22px;
+  }
+}
+@media (max-width: 630px) {
+  .brand small {
+    display: none;
+  }
+  .method .icon {
+    width: 18px;
+    height: 18px;
+  }
+  header .lang {
+    border: none;
+    padding: 0;
+    min-width: 21px;
+  }
+
+  .stepper .icon {
+    width: 16px;
+    height: 16px;
+  }
+  .stepper #amount {
+    font-size: 19px;
+  }
+  .stepper {
+    gap: 4px;
+  }
+  .stepper :where(button) {
+    width: 30px;
+    height: 30px;
+  }
+  .choices.switch span {
+    font-size: 13px;
+    gap: 5px;
+    min-height: 40px;
+  }
+  .fines .actions {
+    font-size: 12px;
+  }
+  .fines .actions button {
+    gap: 5px;
+  }
+  .fines #contract {
+    height: 35px;
+  }
+  .fines .legend {
+    font-size: 12px;
+  }
+  .lab .verdict {
+    padding: 15px 16px 16px;
+  }
+  .lab .verdict p:where(:last-child) {
+    margin-bottom: 0;
+  }
+  .lab .tools {
+    margin-top: 13px;
+  }
+  .verdict::before {
+    top: 6px;
+    bottom: 6px;
+    border-radius: 5px;
+  }
+  .lab .verdict strong {
+    font-size: 22px;
+  }
+  .studyDetails .row {
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .copyScenario :where(button) {
+    min-width: 0;
+    font-size: 13px;
+  }
+  .studyDetails .row > a {
+    font-size: 12px;
+  }
+  dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+    margin: auto 0 0;
+    border-radius: 18px 18px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+    border: 0;
+  }
+  .modalhead {
+    padding-block: 12px;
+  }
+  .modalhead .close {
+    width: 39px;
+    height: 39px;
+  }
+  .study .landscape {
+    height: auto;
+    aspect-ratio: 2.65;
+    margin: 0 auto;
+  }
+
+  .study .hero {
+    padding-block: 24px 4px;
+  }
+  .study .title p {
+    font-size: 14px;
+  }
+  .study .caseNav {
+    margin-top: 10px;
+  }
+  .study .source {
+    gap: 22px;
+  }
+}
+@media (max-width: 365px) {
+  .stepper #amount {
+    font-size: 17px;
+  }
+  .stepper :where(button) {
+    width: 28px;
+    height: 28px;
+  }
+  .fines .actions {
+    font-size: 11px;
+  }
+  .fines .actions .preset {
+    padding-inline: 7px;
+  }
+  .fines .actions button {
+    gap: 3px;
+  }
+  .fines .actions button:last-child .icon {
+    display: none;
+  }
+}
+@media (min-width: 921px) and (max-height: 910px) {
+  header .row {
+    min-height: 62px;
+  }
+  .hero {
+    padding: 25px 0;
+  }
+  .hero h1 {
+    margin-block: 13px 14px;
+  }
+  .lab {
+    padding-top: 24px;
+  }
+  .lab h2 {
+    margin-block: 12px 18px;
+  }
+  .caseNav a {
+    min-height: 54px;
+  }
+  .actions {
+    margin-top: 11px;
+  }
+}
+@media (min-width: 921px) and (max-height: 810px) {
+  .hero h1 {
+    font-size: clamp(49px, 5.05vw, 62px);
+  }
+  .hero .title p {
+    font-size: 16px;
+  }
+  .hero {
+    padding: 19px 0 22px;
+  }
+  .lab h2 {
+    font-size: 36px;
+  }
+  .lab .verdict {
+    padding-block: 14px;
+  }
+  .caseNav a {
+    min-height: 50px;
+  }
+}
+
+@media (min-width: 921px) {
+  .fines .chart {
+    padding-left: 6%;
+  }
+  .lab .caseLabel {
+    margin-bottom: 12px;
+  }
+  .lab .controls h2 {
+    margin-top: 0;
+  }
+  .fines .verdict {
+    padding-block: 16px;
+  }
+  .hero .eyebrow {
+    margin-bottom: 0;
+  }
+}
+@media (min-width: 921px) and (max-height: 840px) {
+  .fines .controls h2 {
+    font-size: clamp(32px, 2.8vw, 37px);
+    margin-bottom: 12px;
+  }
+  .fines .labgrid {
+    align-items: stretch;
+  }
+  .fines .caseLabel {
+    margin-bottom: 8px;
+  }
+  .fines .actions {
+    margin-top: 9px;
+  }
+  .fines .verdict {
+    margin-top: 13px;
+    padding-block: 12px;
+  }
+  .fines .switch {
+    margin-top: 5px;
+  }
+  .fines fieldset {
+    margin-top: 11px;
+  }
+  .hero:where(:not(.study .hero)) {
+    padding-block: 17px 19px;
+  }
+}
+@media (max-width: 920px) {
+  .fines .actions button {
+    min-height: 38px;
+  }
+  .lab,
+  .study .lab {
+    display: flex;
+    flex-direction: column;
+  }
+  .lab .labgrid,
+  .study .lab .labgrid {
+    display: contents;
+  }
+  .lab .controls {
+    order: -3;
+  }
+  .lab .verdict {
+    order: -2;
+    margin: 14px 0 0;
+  }
+  .lab .chart {
+    order: -1;
+    padding: 20px 0;
+    margin-top: 5px;
+    border: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .study .lab .verdict {
+    display: block;
+  }
+  .study .lab .verdict .sign {
+    display: none;
+  }
+  .study .lab .verdict p {
+    margin-bottom: 0;
+  }
+}
+@media (max-width: 630px) {
+  header nav {
+    gap: clamp(9px, 3.5vw, 15px);
+  }
+  .lab .controls .caseLabel {
+    font-size: 10px;
+  }
+  .lab .controls h2 {
+    margin: 10px 0 17px;
+  }
+  .lab .verdict {
+    margin-top: 17px;
+  }
+  .study .lab .chart {
+    padding-top: 14px;
+  }
+  .study .lab .guide {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .study .lab .canon-caveat {
+    margin-top: 14px;
+  }
+  .hero .title p {
+    max-width: 42ch;
+  }
+  .fines .controls .field {
+    font-size: 13px;
+  }
+  .lab .chart .legend {
+    gap: 8px;
+  }
+  .hero .title h1 {
+    line-height: 1.02;
+  }
+  .fines .legend .key {
+    font-size: 12px;
+  }
+  .lab .chart #plot {
+    min-height: 213px;
+  }
+  .lab .controls fieldset {
+    margin-top: 16px;
+  }
+}
+@media (max-width: 374px) {
+  header nav {
+    gap: 10px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 24px;
+  }
+  .baseEditor {
+    padding: 4px 6px;
+    gap: 3px;
+  }
+  .baseEditor input {
+    font-size: 17px;
+    margin-right: 2px;
+  }
+  .baseEditor .icon {
+    display: none;
+  }
+  .lab .field[for="contract"] {
+    max-width: 90px;
+  }
+  .lab .legend .key {
+    font-size: 11px;
+  }
+  .lab .choices.switch span {
+    font-size: 11.5px;
+  }
+  .lab .controls h2 {
+    font-size: 28px;
+  }
+  .lang {
+    font-size: 12px;
+  }
+  .lab .chart .legend {
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:where(:not(:has(dialog[open])):not(:has(:target#simulador))) {
+    scroll-behavior: smooth;
+  }
+  .print .sun {
+    animation: rise 980ms var(--settle) backwards;
+  }
+  .print .reveal {
+    animation: trace 990ms var(--settle) 160ms backwards;
+  }
+  .print .hairlines,
+  .function-label {
+    animation: ink-in 450ms ease-out 530ms backwards;
+  }
+  .hero .title > *,
+  .lab .caseLabel,
+  .lab h2 {
+    animation: type-in 460ms var(--settle) backwards;
+  }
+  .hero .title h1 {
+    animation-delay: 45ms;
+  }
+  .hero .title p {
+    animation-delay: 90ms;
+  }
+  .caseNav a::before,
+  header nav :where(a, button)::after,
+  .icon,
+  .documents .page,
+  summary::before,
+  .canon-cell,
+  .caseNav circle {
+    transition:
+      transform 260ms var(--settle),
+      opacity 180ms;
+  }
+  .caseNav svg {
+    transition:
+      transform 260ms var(--press),
+      color 160ms;
+  }
+  .hatched,
+  .strip,
+  .ruleLine,
+  .tax-band,
+  .plot-tag {
+    transition: opacity 230ms var(--settle);
+  }
+  .verdict {
+    transition:
+      background-color 220ms,
+      border-color 220ms;
+  }
+  .verdict::before {
+    transition: background-color 200ms;
+  }
+  .verdict .sign {
+    animation: stamp 310ms var(--press);
+  }
+  .switch::before {
+    transition: transform 280ms var(--settle);
+  }
+  button,
+  .lang,
+  .choices span,
+  .verdict strong span {
+    transition:
+      transform 180ms var(--press),
+      background-color 160ms,
+      border-color 160ms,
+      color 160ms;
+  }
+  .pin-halo {
+    transition: transform 210ms var(--press);
+  }
+  :is(#contract, .range)::-webkit-slider-thumb {
+    transition:
+      transform 140ms var(--press),
+      box-shadow 200ms;
+  }
+  :is(#contract, .range)::-moz-range-thumb {
+    transition:
+      transform 140ms var(--press),
+      box-shadow 200ms;
+  }
+  .pay-bar,
+  .tax-fill {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: raise-bar 490ms var(--settle) var(--bar-delay, 0ms) backwards;
+  }
+  .canon-cell {
+    animation: assemble 380ms var(--settle) var(--wave) backwards;
+  }
+  .stepper button:active {
+    transform: scale(0.88);
+  }
+  dialog[open] {
+    animation: unfold 245ms var(--settle);
+  }
+  dialog[open]::backdrop {
+    animation: ink-in 180ms ease-out;
+  }
+  details[open] > :not(summary) {
+    animation: type-in 220ms var(--settle);
+  }
+  ::view-transition-group(.case-slide) {
+    animation-duration: 300ms;
+    animation-timing-function: var(--settle);
+  }
+  ::view-transition-new(root) {
+    animation: arrive 260ms var(--settle);
+  }
+  ::view-transition-old(root) {
+    animation: depart 140ms ease-in both;
+  }
+  html:active-view-transition-type(next-case) {
+    --dir: 1;
+  }
+  html:active-view-transition-type(prev-case) {
+    --dir: -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(63%);
+    opacity: 0.5;
+  }
+}
+@keyframes trace {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes ink-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes type-in {
+  from {
+    transform: translateY(8px);
+    opacity: 0.15;
+  }
+}
+@keyframes raise-bar {
+  from {
+    transform: scaleY(0.05);
+    opacity: 0;
+  }
+}
+@keyframes stamp {
+  from {
+    transform: scale(0.67);
+    opacity: 0.4;
+  }
+}
+@keyframes assemble {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.72);
+  }
+}
+@keyframes unfold {
+  from {
+    opacity: 0.1;
+    transform: translateY(16px) scale(0.99);
+  }
+}
+@keyframes arrive {
+  from {
+    transform: translateX(calc(var(--dir, 0) * 15px));
+    opacity: 0.1;
+  }
+}
+@keyframes depart {
+  to {
+    transform: translateX(calc(var(--dir, 0) * -10px));
+    opacity: 0;
+  }
+}

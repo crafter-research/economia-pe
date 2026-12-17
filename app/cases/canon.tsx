@@ -37,9 +37,10 @@ const CELLS = Array.from({ length: 100 }, (_, i) => ({
 const Allocation = memo(function Allocation({ focus }: { focus: number | null }) {
   return (
     <div className="canon-grid" aria-hidden="true">
-      {CELLS.map((cell) => (
+      {CELLS.map((cell, i) => (
         <span
           key={cell.id}
+          style={{ "--wave": `${(Math.floor(i / 10) + (i % 10)) * 18}ms` } as CSSProperties}
           className={`canon-cell p${cell.pool}${focus !== null && focus !== cell.pool ? " dim" : ""}`}
         />
       ))}
@@ -129,7 +130,9 @@ export function Canon({ initial }: { initial: Record<string, string> }) {
             <div className="eyebrow caseLabel">
               Caso 04 <span>Canon minero</span>
             </div>
-            <h2 id="canon-title">¿Cómo se reparte cada sol del canon minero?</h2>
+            <h2 id="canon-title">
+              ¿A quién llega <em>cada sol?</em>
+            </h2>
             <div className="row canon-amount">
               <label htmlFor="canon-range" className="field">
                 Canon minero
@@ -139,6 +142,7 @@ export function Canon({ initial }: { initial: Record<string, string> }) {
             <input
               className="range"
               id="canon-range"
+              name="canon-range"
               type="range"
               min={0}
               max={STEPS}
@@ -168,6 +172,7 @@ export function Canon({ initial }: { initial: Record<string, string> }) {
                 <span aria-hidden="true">S/</span>
                 <input
                   id="canon-exact"
+                  name="canon"
                   type="text"
                   inputMode="numeric"
                   maxLength={7}
@@ -205,7 +210,7 @@ export function Canon({ initial }: { initial: Record<string, string> }) {
               <div className="eyebrow">Reparto de primer nivel</div>
               <div className="canon-total">100 %</div>
             </div>
-            <p className="canon-lede">Un canon, cuatro bolsas. Cada cuadrado es 1 % del monto.</p>
+            <p className="canon-lede">Cada cuadrado representa el 1 % del canon.</p>
             <div className="canon-viz">
               <Allocation focus={focus} />
               <ol className="canon-pools" aria-label="Bolsas del canon y montos">
@@ -234,8 +239,17 @@ export function Canon({ initial }: { initial: Record<string, string> }) {
               </ol>
             </div>
             <p className="canon-caption">
-              Cada cuadrado vale {formatCents(total / 100)}. La bolsa del distrito, el <b>10 %</b>,
-              se asigna a las municipalidades del distrito o distritos de extracción.
+              {focus === null ? (
+                <>
+                  Cada cuadrado vale <b>{formatCents(total / 100)}</b>. Elige un grupo para ver su
+                  parte.
+                </>
+              ) : (
+                <>
+                  <b>{POOLS[focus].rate} de 100 cuadrados</b> · {POOLS[focus].name}:{" "}
+                  {formatCents(shares[focus])}.
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -283,52 +297,6 @@ const styles = `
   letter-spacing: -0.95px;
   font-variant-numeric: tabular-nums;
 }
-#simulador .range {
-  display: block;
-  width: 100%;
-  height: 27px;
-  margin: 5px 0 0;
-  background: transparent;
-  appearance: none;
-  --pos: 0%;
-  --track: linear-gradient(90deg, var(--red) var(--pos), #dbdcd4 var(--pos));
-}
-#simulador .range::-webkit-slider-runnable-track {
-  height: 4px;
-  background: var(--track);
-  border-radius: 3px;
-}
-#simulador .range::-webkit-slider-thumb {
-  appearance: none;
-  width: 18px;
-  height: 18px;
-  margin-top: -7px;
-  border: 2px solid var(--paper);
-  border-radius: 50%;
-  background: var(--red);
-  box-shadow: 0 0 0 1px var(--red);
-  transition: box-shadow 0.18s;
-}
-#simulador .range::-moz-range-track {
-  height: 4px;
-  background: var(--track);
-  border-radius: 3px;
-}
-#simulador .range::-moz-range-thumb {
-  width: 15px;
-  height: 15px;
-  border: 2px solid var(--paper);
-  border-radius: 50%;
-  background: var(--red);
-  box-shadow: 0 0 0 1px var(--red);
-  transition: box-shadow 0.18s;
-}
-#simulador .range:hover::-webkit-slider-thumb,
-#simulador .range:focus-visible::-webkit-slider-thumb,
-#simulador .range:hover::-moz-range-thumb,
-#simulador .range:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 1px var(--red), 0 0 0 7px #bb30241a;
-}
 #simulador .canon-exact {
   margin-top: 16px;
   align-items: center;
@@ -340,11 +308,11 @@ const styles = `
   padding: 6px 9px;
   border: 1px solid var(--hair);
   border-radius: 7px;
-  background: #fff;
+  background: var(--raised);
 }
 #simulador .canon-entry:focus-within {
   border-color: var(--red);
-  box-shadow: 0 0 0 3px #bb302414;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 10%, transparent);
 }
 #simulador .canon-entry span {
   color: var(--muted);
@@ -353,7 +321,7 @@ const styles = `
 #simulador .canon-entry input {
   width: 104px;
   border: 0;
-  outline: 0;
+
   background: transparent;
   color: var(--ink);
   cursor: text;
@@ -392,7 +360,7 @@ const styles = `
 }
 #simulador .canon-presets button[aria-pressed="true"] {
   border-color: var(--red);
-  background: #bb30240a;
+  background: var(--accent-fill);
   color: var(--red);
 }
 #simulador .canon-chart-head {
@@ -428,31 +396,31 @@ const styles = `
   max-width: 320px;
   aspect-ratio: 1;
   padding: 10px;
-  border: 1px solid #e2ded0;
+  border: 1px solid var(--hair);
   border-radius: 9px;
-  background: #f0ede2;
-  box-shadow: inset 0 1px 0 #fff8;
+  background: var(--panel);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent);
 }
 #simulador .p0 {
-  --c: #6f1a12;
-  --t: #6f1a12;
+  --c: var(--canon-district);
+  --t: var(--canon-district-label);
 }
 #simulador .p1 {
-  --c: #bb3024;
-  --t: #a82a1f;
+  --c: var(--red);
+  --t: var(--red);
 }
 #simulador .p2 {
-  --c: #b0663f;
-  --t: #8c4527;
+  --c: var(--canon-local);
+  --t: var(--canon-label);
 }
 #simulador .p3 {
-  --c: #22302b;
-  --t: #22302b;
+  --c: var(--canon-region);
+  --t: var(--canon-region);
 }
 #simulador .canon-cell {
   border-radius: 2px;
   background: var(--c);
-  transition: opacity 0.18s ease;
+
 }
 #simulador .canon-cell.dim {
   opacity: 0.2;
@@ -484,7 +452,7 @@ const styles = `
 #simulador .canon-pool:hover,
 #simulador .canon-pool:focus-visible,
 #simulador .canon-pool[aria-pressed="true"] {
-  background: #f2efe5;
+  background: var(--hover);
   color: var(--ink);
 }
 #simulador .canon-pool:focus-visible {
@@ -597,14 +565,6 @@ const styles = `
   }
   #simulador .canon-pool-amount {
     font-size: 10.5px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #simulador .canon-cell,
-  #simulador .canon-pool,
-  #simulador .range::-webkit-slider-thumb,
-  #simulador .range::-moz-range-thumb {
-    transition: none;
   }
 }
 `;

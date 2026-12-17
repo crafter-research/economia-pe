@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
 import {
   bands,
@@ -29,8 +30,11 @@ type Sheet = keyof typeof titles;
 function Header({ open }: { open: (view: Sheet) => void }) {
   return (
     <header>
+      <a href="#simulador" className="skip">
+        Ir al simulador
+      </a>
       <div className="wrap row">
-        <a className="brand" href="#inicio" aria-label="economia-pe, inicio">
+        <a className="brand" translate="no" href="#inicio" aria-label="economia-pe, inicio">
           {mark}economia-pe <small>Crafter Research</small>
         </a>
         <nav aria-label="Principal">
@@ -39,6 +43,9 @@ function Header({ open }: { open: (view: Sheet) => void }) {
             Pruebas
           </button>
           <a href="#fuentes">Fuentes</a>
+          <Link className="lang" href="/en">
+            EN
+          </Link>
           <button
             type="button"
             className="method flexlink"
@@ -105,20 +112,40 @@ export function Laboratory({
       <Header open={open} />
       <main className="wrap">
         {children}
-        <section className="lab" id="simulador" aria-labelledby="question">
+        <section className="lab fines" id="simulador" aria-labelledby="question">
           <div className="labgrid">
             <div className="controls">
               <div className="eyebrow caseLabel">
                 Caso 01 <span>Contratación pública</span>
               </div>
-              <h2 id="question">¿Qué pasa si el mínimo supera el tope?</h2>
+              <h2 id="question">
+                ¿Qué pasa si el mínimo <em>supera el tope?</em>
+              </h2>
               <div className="row">
                 <label htmlFor="contract" className="field">
                   Monto del contrato
                 </label>
-                <output id="amount" htmlFor="contract">
-                  {money(contract)}
-                </output>
+                <div className="stepper">
+                  <button
+                    type="button"
+                    aria-label="Restar 250 soles"
+                    onClick={() => setAmount(contract - STEP)}
+                    disabled={contract === MIN}
+                  >
+                    <Glyph name="minus" />
+                  </button>
+                  <output id="amount" htmlFor="contract">
+                    {money(contract)}
+                  </output>
+                  <button
+                    type="button"
+                    aria-label="Sumar 250 soles"
+                    onClick={() => setAmount(contract + STEP)}
+                    disabled={contract === MAX}
+                  >
+                    <Glyph name="plus" />
+                  </button>
+                </div>
               </div>
               <input
                 type="range"
@@ -126,6 +153,7 @@ export function Laboratory({
                 max={MAX}
                 step={STEP}
                 id="contract"
+                name="contrato"
                 value={contract}
                 aria-valuetext={money(contract)}
                 style={styles}
@@ -137,7 +165,7 @@ export function Laboratory({
               </div>
               <fieldset>
                 <legend className="field">Tope de la multa para una MYPE</legend>
-                <div className="choices">
+                <div className="choices switch" data-rate={view}>
                   {bands.map((r) => (
                     <label key={r}>
                       <input
@@ -167,14 +195,14 @@ export function Laboratory({
                   title={money(active.crossing)}
                   onClick={() => setAmount(active.crossing)}
                 >
-                  Ir al cruce
+                  Ir al cruce <Glyph name="target" />
                 </button>
               </div>
             </div>
             <Chart scenario={scenario} onChange={setAmount} />
           </div>
           <div className={`verdict ${active.compatible ? "ok" : ""}`}>
-            <div className="sign">
+            <div className="sign" key={active.status}>
               <Glyph name={active.gap > 0 ? "difference" : active.gap === 0 ? "equal" : "check"} />
             </div>
             <div role="status" aria-live="polite" aria-atomic="true">
@@ -235,7 +263,12 @@ export function Laboratory({
           </div>
         </section>
       </main>
-      <dialog ref={dialog} aria-labelledby="modal-title" onClose={() => setSheet(null)}>
+      <dialog
+        closedby="any"
+        ref={dialog}
+        aria-labelledby="modal-title"
+        onClose={() => setSheet(null)}
+      >
         <div className="row modalhead">
           <div className="eyebrow" id="modal-title">
             {sheet ? titles[sheet] : ""}

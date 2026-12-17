@@ -1,6 +1,6 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type PointerEvent, useEffect, useRef, useState } from "react";
 import {
   BREAKEVEN_BP,
   evaluate,
@@ -18,12 +18,13 @@ import {
   soles,
 } from "../../lib/pensiones";
 import { Glyph } from "../glyph";
+import { useScrub } from "../use-scrub";
 import { queueScenario } from "./links";
 
-const red = "#bb3024";
-const green = "#186752";
-const ink = "#1c201e";
-const paper = "#faf9f5";
+const red = "var(--red)";
+const green = "var(--green)";
+const ink = "var(--ink)";
+const paper = "var(--paper)";
 const frame = { marginTop: 18, borderTop: "1px solid var(--hair)", paddingTop: 14 };
 const content = { padding: "10px 0 0" };
 const amountStyle = {
@@ -36,7 +37,6 @@ const amountStyle = {
 const rangeStyle = (position: number) =>
   ({ width: "100%", marginTop: 5, "--pos": `${position}%` }) as CSSProperties;
 
-const pp = (bp: number) => `${(bp / 100).toFixed(2)} pp`;
 const axis = (cents: number) => `${cents < 0 ? "−" : ""}${soles(Math.abs(cents) / 100)}`;
 const Amount = ({ value }: { value: number }) => (
   <span style={{ whiteSpace: "nowrap" }}>{money(value)}</span>
@@ -45,7 +45,7 @@ const Amount = ({ value }: { value: number }) => (
 const salaries = [1200, 2000, 3000, 4000, 5000, 6000, 8000, 10000];
 const labels = new Set([1200, 3000, 6000, 10000]);
 
-function Bars({ scenario }: { scenario: Scenario }) {
+function Bars({ scenario, select }: { scenario: Scenario; select: (salary: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(560);
   useEffect(() => {
@@ -71,17 +71,37 @@ function Bars({ scenario }: { scenario: Scenario }) {
   const pad = bar / 2 + 4;
   const x = (s: number) => left + pad + ((plot - 2 * pad) * (s - MIN)) / (MAX - MIN);
   const y = (cents: number) => mid - (field / 2) * (cents / limit);
+  function choose(e: PointerEvent<HTMLDivElement>) {
+    const start = e.currentTarget.getBoundingClientRect().left + left + pad;
+    const relative = Math.min(1, Math.max(0, (e.clientX - start) / (plot - 2 * pad)));
+    const salary = MIN + STEP * Math.round((relative * (MAX - MIN)) / STEP);
+    if (salary !== scenario.sueldo) select(salary);
+  }
   const dot = x(scenario.sueldo);
   const edge = dot > width - 96 ? "end" : dot < left + 64 ? "start" : "middle";
   const tone = current.gap > 0 ? red : current.gap < 0 ? green : ink;
+  const scrub = useScrub(choose);
   return (
     <figure className="chart">
       <figcaption className="legend">
-        <span className="key">AFP − ONP por mes</span>
-        <span>Verde: menor descuento AFP</span>
-        <span>Cruce: {pp(BREAKEVEN_BP)}</span>
+        <span className="key" style={{ "--series": tone } as CSSProperties}>
+          AFP − ONP por mes
+        </span>
+        <span>
+          {current.gap === 0
+            ? "Mismo descuento"
+            : current.gap > 0
+              ? "La ONP descuenta menos"
+              : "La AFP descuenta menos"}
+        </span>
       </figcaption>
-      <div ref={ref} style={{ position: "relative", height, marginTop: 6 }}>
+      <div
+        ref={ref}
+        className="payplot"
+        role="presentation"
+        style={{ position: "relative", height, marginTop: 6 }}
+        {...scrub}
+      >
         <svg
           viewBox={`0 0 ${width} ${height}`}
           role="img"
@@ -99,7 +119,7 @@ function Bars({ scenario }: { scenario: Scenario }) {
             <g key={v}>
               <path
                 d={`M${left} ${y(v)} H${width - right}`}
-                stroke={v ? "#d9dad1" : ink}
+                stroke={v ? "var(--grid)" : ink}
                 strokeWidth={v ? 1 : 1.2}
                 strokeDasharray={v ? "2 4" : undefined}
               />
@@ -107,7 +127,7 @@ function Bars({ scenario }: { scenario: Scenario }) {
                 x={left - 8}
                 y={y(v) + 4}
                 textAnchor="end"
-                fill="#5c635e"
+                fill="var(--muted)"
                 fontSize="11"
                 fontFamily="var(--mono)"
               >
@@ -115,11 +135,18 @@ function Bars({ scenario }: { scenario: Scenario }) {
               </text>
             </g>
           ))}
-          {points.map((p) => {
+          {points.map((p, i) => {
             const size = Math.abs(y(p.gap) - mid);
             return (
               <rect
                 key={p.sueldo}
+                className="pay-bar"
+                style={
+                  {
+                    "--bar-delay": `${i * 32}ms`,
+                    transformOrigin: p.gap < 0 ? "center top" : "center bottom",
+                  } as CSSProperties
+                }
                 x={x(p.sueldo) - bar / 2}
                 y={p.gap < 0 ? mid : mid - Math.max(size, 1)}
                 width={bar}
@@ -138,7 +165,7 @@ function Bars({ scenario }: { scenario: Scenario }) {
                 x={x(s)}
                 y={height - 14}
                 textAnchor="middle"
-                fill="#5c635e"
+                fill="var(--muted)"
                 fontSize="11"
                 fontFamily="var(--mono)"
               >
@@ -215,7 +242,9 @@ export function Pensiones({ initial }: { initial: Record<string, string> }) {
           <div className="eyebrow caseLabel">
             Caso 03 <span>Planilla y pensiones</span>
           </div>
-          <h2 id="question">¿Cuánto sale del sueldo cada mes?</h2>
+          <h2 id="question">
+            ¿Cuánto te descuentan <em>cada mes?</em>
+          </h2>
           <div className="row">
             <label htmlFor="sueldo" className="field">
               Sueldo bruto mensual
@@ -228,6 +257,7 @@ export function Pensiones({ initial }: { initial: Record<string, string> }) {
             type="range"
             className="range"
             id="sueldo"
+            name="sueldo"
             min={MIN}
             max={MAX}
             step={STEP}
@@ -241,22 +271,25 @@ export function Pensiones({ initial }: { initial: Record<string, string> }) {
             <span>{soles(MAX)}</span>
           </div>
           <fieldset>
-            <legend className="field">Componentes de la AFP</legend>
+            <legend className="field">Tasas de ejemplo para la AFP</legend>
             <div className="row">
               <label htmlFor="prima" className="field">
-                Prima de seguro (supuesto)
+                Prima de seguro
               </label>
-              <output htmlFor="prima">{rate(prima)}</output>
+              <output className="rate" htmlFor="prima">
+                {rate(prima)}
+              </output>
             </div>
             <input
               type="range"
               className="range"
               id="prima"
+              name="prima"
               min={0}
               max={LIMIT_BP}
               step={1}
               value={prima}
-              aria-valuetext={`${prima} puntos base`}
+              aria-valuetext={rate(prima)}
               style={rangeStyle((100 * prima) / LIMIT_BP)}
               onChange={(e) => change({ prima: e.currentTarget.valueAsNumber })}
             />
@@ -268,17 +301,20 @@ export function Pensiones({ initial }: { initial: Record<string, string> }) {
               <label htmlFor="comision" className="field">
                 Comisión por flujo
               </label>
-              <output htmlFor="comision">{rate(comision)}</output>
+              <output className="rate" htmlFor="comision">
+                {rate(comision)}
+              </output>
             </div>
             <input
               type="range"
               className="range"
               id="comision"
+              name="comision"
               min={0}
               max={LIMIT_BP}
               step={1}
               value={comision}
-              aria-valuetext={`${comision} puntos base`}
+              aria-valuetext={rate(comision)}
               style={rangeStyle((100 * comision) / LIMIT_BP)}
               onChange={(e) => change({ comision: e.currentTarget.valueAsNumber })}
             />
@@ -288,7 +324,8 @@ export function Pensiones({ initial }: { initial: Record<string, string> }) {
             </div>
           </fieldset>
           <p className="ticks">
-            AFP: 10 % + {pp(prima + comision)} = {rate(1000 + prima + comision)} · ONP: {rate(1300)}
+            AFP: 10 % + {rate(prima + comision)} = {rate(1000 + prima + comision)} · ONP:{" "}
+            {rate(1300)}
           </p>
           <div className="row actions">
             <button type="button" className="flexlink" onClick={() => change(original)}>
@@ -296,14 +333,14 @@ export function Pensiones({ initial }: { initial: Record<string, string> }) {
               Supuestos base
             </button>
             <button type="button" className="preset" onClick={() => split(BREAKEVEN_BP)}>
-              Igualar en {pp(BREAKEVEN_BP)}
+              Igualar descuentos
             </button>
           </div>
         </div>
-        <Bars scenario={scenario} />
+        <Bars scenario={scenario} select={(sueldo) => change({ sueldo })} />
       </div>
       <div className={`verdict ${result.cheaper === "afp" ? "ok" : ""}`}>
-        <div className="sign">
+        <div key={result.cheaper} className="sign">
           <Glyph name={result.cheaper === "empate" ? "equal" : "difference"} />
         </div>
         <div role="status" aria-live="polite" aria-atomic="true">
@@ -327,24 +364,24 @@ export function Pensiones({ initial }: { initial: Record<string, string> }) {
           <p>
             {result.cheaper === "empate" ? (
               <>
-                Prima y comisión suman {pp(result.total)}: 10 % + {pp(result.total)} = 13 %. El
+                Prima y comisión suman {rate(result.total)}: 10 % + {rate(result.total)} = 13 %. El
                 cruce se alcanza exactamente.
               </>
             ) : (
               <>
-                Con {pp(result.total)} en componentes, la AFP descuenta{" "}
-                <Amount value={Math.abs(result.gap)} /> {result.cheaper === "afp" ? "menos" : "más"}{" "}
-                al mes (
-                <Amount value={Math.abs(result.annual)} /> al año) que la ONP.
+                Con estas tasas, la AFP descuenta <Amount value={Math.abs(result.gap)} />{" "}
+                {result.cheaper === "afp" ? "menos" : "más"} al mes (
+                <Amount value={Math.abs(result.annual)} /> en 12 meses iguales) que la ONP.
               </>
             )}
           </p>
         </div>
       </div>
       <div className="guide">
-        <h3>El cruce está en {pp(BREAKEVEN_BP)}.</h3>
+        <h3>¿Qué pasa al pasar del 3 %?</h3>
         <p>
-          La ONP descuenta 13 %. La AFP parte de 10 % y suma {pp(prima + comision)} en componentes.
+          La ONP descuenta 13 %. La AFP parte de 10 % y suma {rate(prima + comision)} en
+          componentes.
           {result.cheaper === "empate" ? (
             " Ambas descuentan lo mismo."
           ) : (
@@ -356,7 +393,7 @@ export function Pensiones({ initial }: { initial: Record<string, string> }) {
           )}
         </p>
         <button className="flip flexlink" type="button" onClick={() => split(target)}>
-          Cruzar a {pp(target)} <Glyph name="compare" />
+          Cruzar a {rate(target)} <Glyph name="compare" />
         </button>
       </div>
       <details style={frame}>
@@ -369,8 +406,8 @@ export function Pensiones({ initial }: { initial: Record<string, string> }) {
             {soles(sueldo)}.
           </p>
           <p>
-            El signo depende solo de la suma: {BREAKEVEN_BP} pb igualan el 13 % de la ONP. Hoy suman{" "}
-            {result.total} pb,{" "}
+            Con prima y comisión por un total de {rate(BREAKEVEN_BP)}, ambos descuentos son del 13
+            %. En tu escenario suman {result.total} pb,{" "}
             {result.distance > 0
               ? `${result.distance} pb por debajo del cruce.`
               : result.distance < 0

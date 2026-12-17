@@ -1,30 +1,68 @@
 .caseNav {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 0;
-  border-top: 1px solid var(--hair);
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+  border-block: 1px solid var(--hair);
+  z-index: 5;
 }
 .caseNav a {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 16px 4px;
+  gap: 12px;
+  position: relative;
+  min-height: 62px;
+  padding: 8px 4px;
   font-size: 15px;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
-  z-index: 1;
+  letter-spacing: -0.025em;
 }
-.caseNav small {
-  font: 11px var(--mono);
+.caseNav a::before {
+  content: "";
+  inset: 6px 3px;
+  background: var(--hover);
+  border-radius: 6px;
+  opacity: 0;
+  position: absolute;
+  z-index: -1;
+}
+.caseNav a:focus-visible {
+  outline-offset: -4px;
+}
+.caseNav svg {
+  width: 31px;
+  height: 24px;
+  flex: none;
   color: var(--muted);
 }
-.caseNav a[aria-current] {
-  color: var(--red);
-  border-color: var(--red);
+.caseNav circle {
+  fill: var(--paper);
 }
-.caseNav a[aria-current] small {
+.caseNav a[aria-current],
+.caseNav a[aria-current] svg,
+.caseNav a:hover svg {
   color: var(--red);
+}
+.caseNav a[aria-current] {
+  font-weight: 600;
+}
+.activeLine {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--red);
+}
+.shortName {
+  display: none;
+}
+@media (hover: hover) {
+  .caseNav a:hover::before {
+    opacity: 0.7;
+  }
 }
 .lang {
   font: 13px var(--mono);
@@ -33,11 +71,11 @@
   border-radius: 5px;
 }
 .study .hero {
-  padding: 38px 0 42px;
+  padding: 36px 0 38px;
 }
 .study h1 {
   font-size: clamp(43px, 4.4vw, 65px);
-  max-width: 55%;
+  max-width: 53%;
   text-wrap: pretty;
   line-height: 1.03;
 }
@@ -127,7 +165,7 @@
   width: fit-content;
 }
 .study .source .proofbtn {
-  color: #fff;
+  color: var(--paper);
   text-decoration: none;
 }
 .english h1 {
@@ -159,19 +197,24 @@
 }
 @media (max-width: 630px) {
   .caseNav {
-    grid-template-columns: repeat(2, 1fr);
-    column-gap: 14px;
+    margin-inline: -6px;
   }
   .caseNav a {
+    flex-direction: column;
+    gap: 3px;
+    min-height: 66px;
     font-size: 13px;
-    gap: 7px;
-    justify-content: flex-start;
-    padding: 11px 0;
-    min-height: 44px;
-    border-bottom-width: 2px;
+    padding: 8px 0;
   }
-  .caseNav small {
-    font-size: 10px;
+  .caseNav svg {
+    height: 20px;
+    width: 25px;
+  }
+  .caseName {
+    display: none;
+  }
+  .shortName {
+    display: block;
   }
   .study .title p,
   .study h1 {
@@ -230,11 +273,6 @@
   }
 }
 
-.study #renta-amount {
-  font-size: 23px;
-  font-weight: 550;
-  letter-spacing: -0.8px;
-}
 .study .controls legend {
   margin-bottom: 8px;
 }
@@ -284,9 +322,6 @@
   }
   .study .controls output {
     font-size: 15px;
-  }
-  .study #renta-amount {
-    font-size: 20px;
   }
   .study .lab .legend {
     gap: 10px;

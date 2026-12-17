@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { type Case, cases, corpus, pathOf, repo } from "../lib/catalog";
+import { type Case, corpus, pathOf, repo } from "../lib/catalog";
 import { graphFor } from "../lib/metadata";
 import { mark } from "./mark";
 
@@ -10,28 +10,18 @@ export function Schema({ id, en = false }: { id: Case; en?: boolean }) {
     </script>
   );
 }
-export function Cases({ id, en = false }: { id: Case; en?: boolean }) {
-  return (
-    <nav aria-label={en ? "Cases" : "Casos"} className="caseNav">
-      {cases.map((key, i) => (
-        <Link href={pathOf(key, en)} key={key} aria-current={id === key ? "page" : undefined}>
-          <small>0{i + 1}</small>{" "}
-          {en
-            ? ["Public procurement", "Income tax", "AFP and ONP", "Mining canon"][i]
-            : corpus[key].name}
-        </Link>
-      ))}
-    </nav>
-  );
-}
 export function Header({ id, en = false }: { id: Case; en?: boolean }) {
   return (
     <header>
+      <a className="skip" href={en ? "#pruebas" : "#simulador"}>
+        {en ? "Skip to proof" : "Ir al simulador"}
+      </a>
       <div className="wrap row">
-        <Link className="brand" href={pathOf("multas", en)}>
+        <Link translate="no" className="brand" href={pathOf("multas", en)}>
           {mark}economia-pe <small>Crafter Research</small>
         </Link>
         <nav aria-label={en ? "Main" : "Principal"}>
+          {en ? null : <a href="#simulador">Simulador</a>}
           <a href="#pruebas">{en ? "Proof" : "Prueba"}</a>
           <a href="#fuentes">{en ? "Sources" : "Fuentes"}</a>
           <Link className="lang" href={pathOf(id, !en)}>

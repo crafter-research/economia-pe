@@ -1,13 +1,14 @@
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { type Case, corpus } from "../../lib/catalog";
 import { checkedSource } from "../../lib/checked";
 import { metadataFor } from "../../lib/metadata";
+import { Cases } from "../case-nav";
 import { Canon } from "../cases/canon";
 import { Pensiones } from "../cases/pensiones";
 import { Renta } from "../cases/renta";
 import { ShareLink } from "../cases/share-link";
-import { Cases, Footer, Header, Schema, Sources } from "../library";
+import { Engraving } from "../engraving";
+import { Footer, Header, Schema, Sources } from "../library";
 import { Lean } from "../proof";
 
 const studies = { renta: Renta, pensiones: Pensiones, canon: Canon } as const;
@@ -58,17 +59,7 @@ export default async function Page({
             <h1>{c.title}</h1>
             <p>{c.summary}</p>
           </div>
-          <div className="landscape" aria-hidden="true">
-            <Image
-              unoptimized
-              preload
-              alt=""
-              id="andes"
-              src="/andes.webp"
-              width={1440}
-              height={696}
-            />
-          </div>
+          <Engraving id={id} />
         </section>
         <Cases id={id} />
         <Lab initial={initial} />
